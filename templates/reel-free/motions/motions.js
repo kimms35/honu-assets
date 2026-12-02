@@ -407,5 +407,190 @@ M.sectionColor = function(tl, at, o){
   if(bg) tl.to(bg, {backgroundColor:o.color, duration:o.dur||0.35, ease:'power2.inOut'}, at);
 };
 
+/* ===== UI 카드 모션 (2026-12-03, 레퍼런스 6에서 뽑은 기법) =====
+   밝은 모눈 ↔ 검은 스포트라이트 바탕, 한 단어씩 쌓이는 자막, 아래에서 올라오는 UI 카드,
+   화면을 채우는 큰 숫자와 모서리 점 테두리, 형광펜, 게이지, 연필 동그라미, 카드 부채, 타이핑 입력창.
+   색: --u-paper(밝은 바탕) --u-night(어두운 바탕) --u-ink --u-mute --u-key(강조색 하나) --u-card --u-red */
+
+/* 25. 바탕 두 겹 만들기. 한 번만 부른다. opts: el(넣을 곳, 기본 #cam 맨 뒤), mode('light'|'dark') */
+let BG = null;
+M.bgSetup = function(o){
+  o = o || {};
+  const p = o.el || document.getElementById('cam') || host(o);
+  const light = el('div', 'u-bg u-bg-light', p), dark = el('div', 'u-bg u-bg-dark', p);
+  el('div', 'u-spot', dark);
+  p.insertBefore(dark, p.firstChild); p.insertBefore(light, p.firstChild);
+  BG = {light, dark};
+  gsap.set(dark, {opacity: o.mode === 'dark' ? 1 : 0});
+  return BG;
+};
+/* 26. 바탕 바꾸기(밝음 ↔ 어두움). opts: mode, dur. 3~4장면마다 한 번 뒤집는다. */
+M.bgMode = function(tl, at, o){
+  if(!BG) M.bgSetup({});
+  tl.to(BG.dark, {opacity: o.mode === 'dark' ? 1 : 0, duration: o.dur || 0.3, ease:'power2.inOut'}, at);
+  tl.fromTo(BG.dark.firstChild, {scaleY:0.6, opacity:0}, {scaleY:1, opacity:1, duration:0.6, ease:'power2.out'}, at);
+};
+
+/* 27. 한 단어씩 쌓이는 자막. text 에서 *낱말* 로 감싼 것만 진하게/강조색. 나머지는 옅게.
+   opts: text, x, y, w(기본 952), size(기본 72), gap(낱말 간격 초, 기본 0.16), align('center'|'left'),
+         out(사라질 시각, at 기준 초. 없으면 그대로), dark(어두운 바탕이면 true) */
+M.wordCap = function(tl, at, o){
+  const p = host(o), size = o.size || 72, gap = o.gap || 0.16;
+  const box = el('div', 'u-cap' + (o.dark ? ' dark' : ''), p, {left:(o.x||64)+'px', top:(o.y||200)+'px', width:(o.w||952)+'px',
+    fontSize:size+'px', justifyContent: o.align === 'left' ? 'flex-start' : 'center'});
+  const ws = o.text.split(/\s+/).filter(Boolean).map(w => {
+    const m = w.match(/^\*(.+)\*(.*)$/);   // *낱말*조사 도 강조(조사까지 함께)
+    return el('span', m ? 'key' : '', box, null, m ? m[1] + m[2] : w);
+  });
+  ws.forEach((w, i) => tl.fromTo(w, {opacity:0, y:size*0.35, filter:'blur(8px)'},
+    {opacity:1, y:0, filter:'blur(0px)', duration:0.26, ease:'power3.out'}, at + i*gap));
+  if(o.out != null) tl.to(box, {opacity:0, y:-30, duration:0.22, ease:'power2.in'}, at + o.out);
+  return {box, ws, keys: ws.filter(w => w.classList.contains('key'))};
+};
+
+/* 28. 아래에서 올라와 살짝 넘쳤다 멈추는 UI 카드.
+   opts: x,y,w,h, chrome('browser'|'app'|없음), url(browser 주소줄 글자), title(app 머리줄), html(본문),
+         rot(최종 기울기, 기본 0), dark(어두운 카드), float(올라온 뒤 천천히 떠다닐 초, 기본 2.5) */
+M.uiCard = function(tl, at, o){
+  const p = host(o);
+  const c = el('div', 'u-card' + (o.dark ? ' dark' : ''), p, {left:o.x+'px', top:o.y+'px', width:(o.w||820)+'px', height:o.h ? o.h+'px' : 'auto'});
+  if(o.chrome === 'browser') el('div', 'u-chrome', c, null, `<i></i><i></i><i></i><b>${o.url||''}</b>`);
+  if(o.chrome === 'app') el('div', 'u-apphead', c, null, `<i></i><b>${o.title||''}</b>`);
+  const body = el('div', 'u-body', c, null, o.html || '');
+  const r = o.rot || 0;
+  tl.fromTo(c, {opacity:0, y:260, rotation:r*3, scale:0.92}, {opacity:1, y:0, rotation:r, scale:1, duration:0.6, ease:'back.out(1.5)'}, at);
+  if(o.float !== 0) tl.to(c, {y:-16, rotation:r + (r >= 0 ? 0.6 : -0.6), duration:o.float || 2.5, ease:'sine.inOut'}, at + 0.6);
+  return {card:c, body};
+};
+
+/* 29. 형광펜: 요소 뒤에 반투명 사각형이 왼쪽에서 오른쪽으로 그어진다. target: 요소(자막 key 낱말 등). opts: color */
+M.mark = function(tl, at, target, o){
+  o = o || {};
+  target.classList.add('u-markhost');
+  const m = el('i', 'u-mark', target);
+  if(o.color) m.style.background = o.color;
+  tl.fromTo(m, {scaleX:0}, {scaleX:1, duration:0.35, ease:'power2.out'}, at);
+  return m;
+};
+
+/* 30. 모서리 점이 달린 테두리가 그려진다. target: 요소. opts: pad(기본 18) */
+M.frameBox = function(tl, at, target, o){
+  o = o || {};
+  target.classList.add('u-markhost');
+  const pad = o.pad == null ? 18 : o.pad;
+  const f = el('i', 'u-frame', target, {inset: -pad + 'px'}, '<s></s><s></s><s></s><s></s>');
+  tl.fromTo(f, {clipPath:'inset(0% 100% 100% 0%)'}, {clipPath:'inset(0% 0% 0% 0%)', duration:0.45, ease:'power2.inOut'}, at);
+  tl.fromTo(f.children, {scale:0}, {scale:1, duration:0.25, stagger:0.06, ease:'back.out(3)'}, at + 0.3);
+  return f;
+};
+
+/* 31. 화면을 채우는 큰 숫자. 자릿수가 오도미터처럼 굴러가 멈추고 모서리 점 테두리가 그려진다.
+   opts: text(최종 글자, 예 '1,170,000' '2,500+' '30x'), x(가운데 x, 기본 540), y(위쪽 y), size(기본 220),
+         label(아래 작은 글), dark, frame(기본 true), roll(초, 기본 1.1) */
+M.bigNum = function(tl, at, o){
+  const p = host(o), size = o.size || 220;
+  const wrap = el('div', 'u-big' + (o.dark ? ' dark' : ''), p, {top:o.y+'px', fontSize:size+'px'});
+  const line = el('div', 'u-bigline', wrap);
+  const cols = [];
+  [...o.text].forEach((ch, i) => {
+    if(/\d/.test(ch)){
+      const cell = el('span', 'u-digit', line);
+      const strip = el('span', 'u-strip', cell, null, [...'01234567890123456789'].map(d => `<b>${d}</b>`).join(''));
+      cols.push({strip, d:+ch, i});
+    } else el('span', 'u-sym', line, null, ch);
+  });
+  const lab = o.label ? el('div', 'u-biglabel', wrap, null, o.label) : null;
+  gsap.set(wrap, {left:(o.x||540)+'px', xPercent:-50});
+  tl.fromTo(wrap, {opacity:0, scale:0.7}, {opacity:1, scale:1, duration:0.4, ease:'back.out(2.2)'}, at);
+  const roll = o.roll || 1.1;
+  cols.forEach(c => tl.fromTo(c.strip, {yPercent:0}, {yPercent:-(10 + c.d) * 5, duration:roll + c.i*0.05, ease:'power3.out'}, at));
+  if(lab) tl.fromTo(lab, {opacity:0, y:20}, {opacity:1, y:0, duration:0.3}, at + roll*0.6);
+  if(o.frame !== false) M.frameBox(tl, at + roll*0.7, line, {pad: Math.round(size*0.08)});
+  return {wrap, line, lab};
+};
+
+/* 32. 반원 게이지. 바늘이 from → to(0~1 비율)로 움직이고 가운데 값이 함께 바뀐다.
+   opts: x,y(카드 왼쪽 위), w(기본 760), title, from, to, vFrom, vTo(가운데 숫자), suffix, dur(기본 1.2), dark */
+M.gauge = function(tl, at, o){
+  const p = host(o), W = o.w || 760, R = W*0.36, cx = W/2, cy = R + 70;
+  const c = M.uiCard(tl, at, {parent:p, x:o.x, y:o.y, w:W, h:cy + 250, chrome:'app', title:o.title||'', dark:o.dark, float:o.float});
+  const s = svg(c.body, W, cy + 40, {left:0, top:0});
+  const arc = (a0, a1, col) => {
+    const P = a => [cx + R*Math.cos(Math.PI*(1 - a)), cy - R*Math.sin(Math.PI*(1 - a))];
+    const [x0,y0] = P(a0), [x1,y1] = P(a1);
+    sv(s, 'path', {d:`M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}`, fill:'none', stroke:col, 'stroke-width':44, 'stroke-linecap':'butt'});
+  };
+  arc(0, 0.33, 'var(--u-red)'); arc(0.34, 0.66, 'var(--u-mute)'); arc(0.67, 1, 'var(--u-key)');
+  const nd = sv(s, 'g', {});
+  sv(nd, 'line', {x1:cx, y1:cy, x2:cx - R*0.82, y2:cy, stroke:'currentColor', 'stroke-width':14, 'stroke-linecap':'round'});
+  sv(s, 'circle', {cx, cy, r:24, fill:'currentColor'});
+  const val = el('div', 'u-gval', c.body, {top:(cy + 40)+'px'});
+  const st = {a:o.from, v:o.vFrom};
+  const draw = () => {
+    nd.setAttribute('transform', `rotate(${st.a*180} ${cx} ${cy})`);
+    val.textContent = fmt(st.v) + (o.suffix || '');
+  };
+  draw();
+  tl.fromTo(st, {a:o.from, v:o.vFrom}, {a:o.to, v:o.vTo, duration:o.dur || 1.2, ease:'power3.inOut', onUpdate:draw}, at + 0.5);
+  return {card:c.card, val};
+};
+
+/* 33. 연필이 날아와 대상 둘레에 손그림 동그라미를 그린다. target: 요소. opts: color, strike(true면 가운데 줄 긋기) */
+M.pencil = function(tl, at, target, o){
+  o = o || {};
+  target.classList.add('u-markhost');
+  const s = svg(target, 10, 10, {left:'-6%', top:'-24%', width:'112%', height:'148%', overflow:'visible'});
+  s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('viewBox', '0 0 100 100');
+  const col = o.color || 'var(--u-red)';
+  const path = o.strike
+    ? sv(s, 'path', {d:'M2 54 C 30 50, 70 58, 98 52', fill:'none', stroke:col, 'stroke-width':4, 'vector-effect':'non-scaling-stroke', pathLength:100})
+    : sv(s, 'path', {d:'M8 30 C 30 2, 80 4, 96 34 C 104 64, 70 98, 40 94 C 8 90, -4 60, 14 26', fill:'none', stroke:col, 'stroke-width':4, 'vector-effect':'non-scaling-stroke', pathLength:100});
+  path.style.strokeWidth = '10px';
+  path.setAttribute('stroke-dasharray', 100);
+  const pen = el('i', 'u-pen', target);
+  tl.fromTo(pen, {opacity:0, x:300, y:-260, rotation:30}, {opacity:1, x:0, y:0, rotation:0, duration:0.35, ease:'power3.out'}, at);
+  tl.fromTo(path, {attr:{'stroke-dashoffset':100}}, {attr:{'stroke-dashoffset':0}, duration:0.55, ease:'power1.inOut'}, at + 0.3);
+  tl.to(pen, {x: o.strike ? 0 : -40, y: o.strike ? 0 : 30, duration:0.55, ease:'sine.inOut'}, at + 0.3);
+  tl.to(pen, {opacity:0, x:260, y:-200, duration:0.3, ease:'power2.in'}, at + 0.95);
+  return {svg:s, pen};
+};
+
+/* 34. 카드 부채: 겹쳐 있던 카드가 부채꼴로 펼쳐지고 가운데 카드가 앞으로 나온다.
+   opts: x(가운데), y, w(기본 260), h(기본 340), items[](카드 안 글), pick(앞으로 나올 번호, 기본 가운데), spread(각도, 기본 9),
+         step(카드 사이 가로 간격, 기본 3장 이하면 w*1.05, 4장 이상이면 w*0.62) */
+M.fan = function(tl, at, o){
+  const p = host(o), n = o.items.length, w = o.w || 260, h = o.h || 340, sp = o.spread || 9;
+  const pick = o.pick == null ? Math.floor(n/2) : o.pick;
+  const cards = o.items.map((t, i) => el('div', 'u-fan' + (i === pick ? ' pick' : ''), p,
+    {left:((o.x||540) - w/2)+'px', top:o.y+'px', width:w+'px', height:h+'px', zIndex: i === pick ? 20 : 10 - Math.abs(i - pick)}, `<div>${t}</div>`));
+  cards.forEach((c, i) => {
+    const k = i - (n - 1)/2;
+    tl.fromTo(c, {opacity:0, y:200, rotation:0, x:0}, {opacity:1, y:0, duration:0.4, ease:'power3.out'}, at + i*0.04);
+    tl.to(c, {rotation:k*sp, x:k*(o.step || (n > 3 ? w*0.62 : w*1.05)), y:Math.abs(k)*28, duration:0.55, ease:'back.out(1.6)'}, at + 0.45);
+  });
+  tl.to(cards[pick], {scale:1.18, y:-40, duration:0.4, ease:'back.out(2)'}, at + 1.05);
+  return {cards};
+};
+
+/* 35. 입력창에 글자가 타자 치듯 찍힌다. opts: x,y,w(기본 900), text, prompt(앞 글자, 예 '$'), cps(초당 글자, 기본 14), dark */
+M.typeIn = function(tl, at, o){
+  const p = host(o);
+  const box = el('div', 'u-input' + (o.dark ? ' dark' : ''), p, {left:(o.x||90)+'px', top:o.y+'px', width:(o.w||900)+'px'},
+    `${o.prompt ? `<em>${o.prompt}</em>` : ''}<span></span><u></u>`);
+  const span = box.querySelector('span'), caret = box.querySelector('u'), st = {n:0};
+  const dur = o.text.length / (o.cps || 14);
+  tl.fromTo(box, {opacity:0, y:60, scale:0.95}, {opacity:1, y:0, scale:1, duration:0.4, ease:'back.out(1.8)'}, at);
+  tl.fromTo(st, {n:0}, {n:o.text.length, duration:dur, ease:'none', onUpdate:()=>{ span.textContent = o.text.slice(0, Math.round(st.n)); }}, at + 0.35);
+  tl.fromTo(caret, {opacity:1}, {opacity:0, duration:0.25, repeat:Math.ceil((dur + 1.5)/0.5), yoyo:true, ease:'steps(1)'}, at + 0.35);
+  return {box, span};
+};
+
+/* 36. 장면 전체가 천천히 다가오기(멈춘 화면 없애기). opts: el(기본 #cam), dur, scale(기본 1.05) */
+M.pushIn = function(tl, at, o){
+  o = o || {};
+  const c = o.el || document.getElementById('cam');
+  tl.fromTo(c, {scale:1}, {scale:o.scale || 1.05, duration:o.dur || 3, ease:'sine.inOut', transformOrigin:'50% 45%'}, at);
+};
+
 window.M = M;
 })();

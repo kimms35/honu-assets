@@ -3,6 +3,7 @@
 python3 kit.py            → project/ 를 새로 만든다 (글꼴, gsap, hyperframes.json, 슬라임 표정 15장)
 python3 kit.py --example  → 위와 같고, example/index.html 을 project/index.html 로 복사해 둔다(구조 참고용)
 python3 kit.py --motions  → 위와 같고, motions/demo.html(모션 부품 23개 시연)을 project/index.html 로 복사한다
+python3 kit.py --ui-motions → 위와 같고, motions/demo-ui.html(UI 카드 모션 12개 시연, 레퍼런스 6)을 project/index.html 로 복사한다
 모션 부품(motions/motions.js, motions.css)은 늘 project/ 에 함께 복사된다.
 
 project/slime/<표정>.png 는 256x224 픽셀 그림이다. 화면에서는 image-rendering:pixelated 로 키워 쓴다.
@@ -36,6 +37,9 @@ for f in ("motions.js", "motions.css"):
 
 if "--motions" in sys.argv:
     shutil.copy(os.path.join(HERE, "motions", "demo.html"), os.path.join(PROJ, "index.html"))
+
+if "--ui-motions" in sys.argv:
+    shutil.copy(os.path.join(HERE, "motions", "demo-ui.html"), os.path.join(PROJ, "index.html"))
 
 if "--example" in sys.argv:
     shutil.copy(os.path.join(HERE, "example", "index.html"), os.path.join(PROJ, "index.html"))

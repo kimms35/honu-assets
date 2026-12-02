@@ -145,6 +145,11 @@
 - `multiCursor` 커서 여러 개가 동시에 토글 · `branchLines` 지하철 노선처럼 갈라지는 선 · `tierDrop` 티어표에 카드 꽂기 · `shelf` 선반에 한 권씩 꽂히는 진행
 - `vaultOpen` 금고 문이 열림 · `graphGrow` 그래프가 그려지며 초 타이머 · `sameGrid` 같은 화면 9장 격자 · `signpost` 이정표로 상황별 고르기
 - `bigBgNumber` 배경에 큰 순위 숫자 · `frameSwap` 모니터→레트로 TV 프레임 바꾸기 · `halftoneWipe` 대각선 점무늬 와이프 · `sectionColor` 장마다 배경색 바꾸기
+**UI 카드 모션 (2026-12-03, 레퍼런스 6)** — 같은 motions.js 에 들어 있다. 시연 영상 `motions/demo-ui.mp4`, 시연 코드 `motions/demo-ui.html`(`python3 kit.py --ui-motions`). 색은 `:root` 의 `--u-paper`(밝은 바탕)·`--u-night`(어두운 바탕)·`--u-ink`·`--u-key`(강조색 하나)·`--u-red` 를 그날 팔레트로 덮어쓴다.
+- `bgSetup` 바탕 두 겹 만들기(한 번) · `bgMode` 밝은 모눈 ↔ 검은 스포트라이트 바꾸기 · `pushIn` 장면이 천천히 다가옴(멈춘 화면 없애기)
+- `wordCap` 한 단어씩 쌓이는 자막(`*낱말*` 만 진하게, 조사가 붙어도 됨. 돌려주는 `keys` 로 형광펜·연필을 건다) · `mark` 형광펜 사각형 · `frameBox` 모서리 점 테두리
+- `uiCard` 아래에서 올라와 살짝 넘쳤다 멈추는 카드(브라우저 창·앱 머리줄) · `bigNum` 오도미터처럼 굴러가는 큰 숫자 + 테두리 · `gauge` 반원 게이지 바늘과 값
+- `pencil` 연필이 날아와 동그라미(또는 `strike:true` 로 가운데 줄) · `fan` 카드 부채(하나가 앞으로) · `typeIn` 입력창에 타자 치듯 찍힘
 숫자를 보여 주는 부품(태그·카운터·막대)에는 확인한 숫자만 넣는다. 부품 안 글자도 34px 이상, 안전 영역 규칙을 지킨다(시연 영상의 위쪽 이름표는 설명용이라 작다).
 
 ## 내 맥(Claude Code)에서 다른 계정용 영상 만들기 (2026-11-26)

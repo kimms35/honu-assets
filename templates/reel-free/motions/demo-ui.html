@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<link rel="stylesheet" href="motions.css">
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#F3F1EC;font-family:P}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0}
+.scene{position:absolute;inset:0;opacity:0}
+.parts{position:absolute;left:64px;top:1490px;padding:10px 22px;border-radius:14px;background:rgba(20,18,28,.08);font:700 34px/1 P;color:rgba(22,20,28,.6)}
+.parts.dark{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
+.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:2px solid rgba(20,18,28,.07);font:700 34px/1.2 P}
+.row span{color:rgba(22,20,28,.45)}
+.src{position:absolute;left:64px;right:64px;top:1400px;text-align:center;font:700 34px/1.3 P;color:rgba(22,20,28,.5)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="26.5" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam"></div>
+</div>
+<script src="motions.js"></script>
+<script>
+/* UI 카드 모션 시연 (레퍼런스 6). 숫자는 2026-11-24 우리 릴스에서 Cloudflare 블로그·문서로 확인한 값만 썼다. */
+const tl = gsap.timeline({paused:true});
+const cam = document.getElementById('cam');
+M.bgSetup({el:cam, mode:'light'});
+function scene(t0, t1, parts, dark){
+  const sc = document.createElement('div'); sc.className = 'scene'; cam.appendChild(sc);
+  sc.innerHTML = `<div class="parts${dark?' dark':''}">${parts}</div>`;
+  tl.set(sc, {opacity:1}, t0); tl.to(sc, {opacity:0, duration:0.15}, t1 - 0.15);
+  M.bgMode(tl, t0, {mode: dark ? 'dark' : 'light'});
+  M.pushIn(tl, t0, {el:cam, dur:t1 - t0, scale:1.04});
+  return sc;
+}
+const rows = ['accounts.list','dns.records.create','workers.scripts.put','r2.buckets.list','zones.settings.edit']
+  .map((n,i)=>`<div class="row">${n}<span>도구 ${i+1}</span></div>`).join('') + `<div class="row">…<span>2,500+</span></div>`;
+
+// 1. 한 단어씩 쌓이는 자막 + 브라우저 카드 + 형광펜
+{ const t = 0.3, p = scene(t, 4.6, 'wordCap · uiCard · mark');
+  const c = M.wordCap(tl, t + 0.1, {parent:p, y:230, text:'MCP를 붙일수록 AI *기억* *공간*이 줄어요'});
+  M.uiCard(tl, t + 0.9, {parent:p, x:110, y:600, w:860, chrome:'browser', url:'MCP 도구 설명서', html:rows, rot:-2});
+  M.mark(tl, t + 1.6, c.keys[0]); M.mark(tl, t + 1.75, c.keys[1]); }
+
+// 2. 어두운 바탕 + 큰 숫자
+{ const t = 4.6, p = scene(t, 8.8, 'bgMode · bigNum · frameBox', true);
+  M.wordCap(tl, t + 0.1, {parent:p, y:230, dark:true, text:'Cloudflare API 기능만 *2,500개* 넘게'});
+  M.bigNum(tl, t + 0.8, {parent:p, y:700, text:'2,500+', size:250, dark:true, label:'API 기능'}); }
+
+// 3. 굴러가는 큰 숫자 + 연필 줄
+{ const t = 8.8, p = scene(t, 13.0, 'bigNum · pencil');
+  M.wordCap(tl, t + 0.1, {parent:p, y:230, text:'전부 도구로 만들면 약 *117만* *토큰*'});
+  const b = M.bigNum(tl, t + 0.8, {parent:p, y:720, text:'1,170,000', size:160, label:'토큰 (약)', frame:false});
+  M.pencil(tl, t + 2.6, b.line, {strike:true}); }
+
+// 4. 카드 부채
+{ const t = 13.0, p = scene(t, 17.5, 'fan');
+  M.wordCap(tl, t + 0.1, {parent:p, y:230, text:'코드 모드는 *두* *도구*로 묶어요'});
+  M.fan(tl, t + 0.8, {parent:p, y:700, w:330, h:430, spread:7, pick:0,
+    items:['search<br>필요한 기능 찾기','execute<br>격리된 곳에서 실행']}); }
+
+// 5. 어두운 바탕 + 게이지
+{ const t = 17.5, p = scene(t, 22.0, 'gauge', true);
+  M.wordCap(tl, t + 0.1, {parent:p, y:230, dark:true, text:'그래서 *약* *1,000토큰*으로'});
+  M.gauge(tl, t + 0.7, {parent:p, x:160, y:640, w:760, dark:true, title:'토큰 사용량', from:0.97, to:0.04, vFrom:1170000, vTo:1000, dur:1.6}); }
+
+// 6. 타이핑 입력창 + 연필 동그라미 + 출처
+{ const t = 22.0, p = scene(t, 26.5, 'typeIn · pencil');
+  const c = M.wordCap(tl, t + 0.1, {parent:p, y:230, text:'줄어드는 건 *Cloudflare* *API* 하나예요'});
+  M.typeIn(tl, t + 0.8, {parent:p, y:720, prompt:'›', text:'다른 MCP 설명서는 그대로', cps:12});
+  M.pencil(tl, t + 3.0, c.keys[0]);
+  const s = document.createElement('div'); s.className = 'src'; s.textContent = 'Cloudflare 블로그·문서, 2026-11-24 확인'; p.appendChild(s);
+  tl.fromTo(s, {opacity:0}, {opacity:1, duration:0.3}, t + 1.2); }
+
+tl.set({}, {}, 26.5);
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+</script>
+</body>
+</html>
