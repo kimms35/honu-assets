@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="motions.css">
+<script src="gsap.min.js"></script>
+<script src="motions.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--ink:#1C1A22;--acc:#E4462B;--good:#1FA866;--bad:#E4462B;--paper:#FFFFFF;
+ --m-accent:#E4462B;--m-hi:#FFD45C;--m-bad:#E4462B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#FFF1D2;font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+#bgc{position:absolute;inset:0;background:#FFF1D2}
+.dots{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(circle,rgba(28,26,34,.22) 2.5px,transparent 3px);background-size:44px 44px}
+.brandbox{position:absolute;left:46px;top:136px;width:290px;height:60px;border-radius:16px;background:#1C1A22}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.chap{position:absolute;right:64px;top:140px;height:56px;padding:0 22px;border-radius:16px;background:var(--paper);border:4px solid var(--ink);font-size:34px;font-weight:900;line-height:48px;white-space:nowrap;opacity:0}
+.src{position:absolute;left:0;right:0;top:1536px;text-align:center;font-size:30px;font-weight:700;color:rgba(28,26,34,.55)}
+.sc{position:absolute;inset:0;opacity:0}
+.cap{position:absolute;left:40px;right:40px;top:262px;text-align:center;font-weight:900;font-size:92px;letter-spacing:-3px;line-height:1.16}
+.cap .l{display:block;overflow:hidden;padding:2px 0}
+.cap .l>span{display:inline-block}
+.cap.s88{font-size:86px}
+.hi{color:var(--acc)}
+.dark .cap{color:#F7F3EA}.dark .hi{color:#FFD45C}
+.win{position:absolute;background:var(--paper);border:5px solid var(--ink);border-radius:30px;box-shadow:12px 12px 0 var(--ink)}
+.t34{font-size:34px;font-weight:800}
+.t40{font-size:40px;font-weight:900}
+.t48{font-size:48px;font-weight:900;letter-spacing:-1px}
+.mono{font-weight:800;letter-spacing:0}
+.pill{display:inline-block;padding:8px 22px;border-radius:999px;font-size:34px;font-weight:900;border:4px solid var(--ink);background:var(--paper)}
+.row{display:flex;align-items:center;gap:22px}
+.ok{color:var(--good)}.ng{color:var(--bad)}
+svg.px{shape-rendering:crispEdges}
+/* slime */
+.floor{position:absolute;left:60px;right:60px;top:1512px;height:5px;border-radius:3px;background:rgba(28,26,34,.18)}
+#slime{position:absolute;left:412px;top:1290px;width:256px;height:224px;transform-origin:50% 100%;z-index:20}
+#slime img{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.on{opacity:1}
+#shadow{position:absolute;left:440px;top:1500px;width:200px;height:24px;border-radius:50%;background:rgba(28,26,34,.28);z-index:19}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:60}
+/* scene specific */
+.chk{width:64px;height:64px;flex:none}
+.prrow{position:relative;height:96px;border-radius:20px;background:#F4F1EA;border:4px solid var(--ink);padding:0 26px;display:flex;align-items:center;gap:22px;margin-top:22px}
+.prrow .k{font-size:42px;font-weight:900}
+.prrow .v{margin-left:auto;font-size:40px;font-weight:900}
+.bubble{position:absolute;background:#FFD45C;border:5px solid var(--ink);border-radius:26px;padding:18px 28px;font-size:40px;font-weight:900;white-space:nowrap}
+.cal{position:absolute;width:360px;height:380px;left:360px;top:720px;background:var(--paper);border:5px solid var(--ink);border-radius:30px;box-shadow:12px 12px 0 var(--ink);overflow:hidden;text-align:center}
+.cal .top{height:96px;background:var(--acc);color:#fff;font-size:46px;font-weight:900;line-height:92px}
+.cal .d{font-size:200px;font-weight:900;letter-spacing:-6px;line-height:270px}
+.agent{position:absolute;top:780px;width:290px;height:380px;text-align:center;padding-top:36px}
+.agent .ic{width:150px;height:150px;margin:0 auto}
+.agent .nm{font-size:44px;font-weight:900;margin-top:18px;letter-spacing:-1px}
+.agent .en{font-size:34px;font-weight:800;color:rgba(28,26,34,.55);margin-top:4px}
+.code{position:absolute;left:110px;top:700px;width:860px;height:540px}
+.code .tab{position:absolute;top:-4px;height:74px;padding:0 26px;line-height:66px;font-size:36px;font-weight:900;border:5px solid var(--ink);border-radius:20px 20px 0 0;background:#F4F1EA}
+.code .ln{position:absolute;left:50px;height:30px;border-radius:15px}
+.pin{position:absolute;width:56px;height:56px;border-radius:50%;background:var(--bad);border:5px solid var(--ink);color:#fff;font-size:34px;font-weight:900;text-align:center;line-height:44px}
+.lens{position:absolute;width:230px;height:230px;border-radius:50%;border:12px solid var(--ink);background:rgba(255,212,92,.25)}
+.lens:after{content:"";position:absolute;width:30px;height:120px;background:var(--ink);border-radius:12px;left:200px;top:180px;transform:rotate(-45deg)}
+.tag{position:absolute;left:140px;width:800px;height:120px;border:5px solid var(--ink);border-radius:24px;display:flex;align-items:center;padding:0 30px;gap:26px;box-shadow:8px 8px 0 var(--ink)}
+.tag b{font-size:46px;font-weight:900}
+.tag span{font-size:38px;font-weight:800;margin-left:auto}
+.slider{position:absolute;left:140px;top:860px;width:800px;height:40px;border-radius:20px;background:#fff;border:5px solid var(--ink)}
+.knob{position:absolute;top:-30px;left:-50px;width:100px;height:100px;border-radius:50%;background:var(--acc);border:6px solid var(--ink)}
+.lv{position:absolute;top:960px;width:260px;text-align:center}
+.lv b{display:block;font-size:46px;font-weight:900}
+.lv i{display:block;font-style:normal;font-size:36px;font-weight:800;color:rgba(28,26,34,.6)}
+.btn{position:absolute;height:110px;padding:0 40px;border-radius:24px;border:5px solid var(--ink);font-size:46px;font-weight:900;line-height:100px;background:#D9D6CF;color:rgba(28,26,34,.5)}
+.lock{position:absolute;width:70px;height:70px}
+.input{position:absolute;left:120px;top:860px;width:840px;height:130px;border:5px solid var(--ink);border-radius:26px;background:#fff;box-shadow:10px 10px 0 var(--ink);font-size:52px;font-weight:900;line-height:120px;padding-left:34px;white-space:nowrap;overflow:hidden}
+.caret{display:inline-block;width:6px;height:58px;background:var(--ink);vertical-align:-8px;margin-left:4px}
+.lbl{position:absolute;left:120px;top:1060px;padding:10px 26px;border-radius:999px;background:#FFD45C;border:4px solid var(--ink);font-size:36px;font-weight:900;white-space:nowrap}
+.strike{position:absolute;left:110px;top:1092px;height:8px;width:0;background:var(--bad);border-radius:4px}
+.av{width:110px;height:110px;border-radius:50%;border:5px solid var(--ink);flex:none}
+.yrow{height:110px;border-bottom:4px dashed rgba(28,26,34,.25);display:flex;align-items:center;font-size:44px;font-weight:900;gap:20px}
+.yrow:last-child{border-bottom:none}
+.toggle{position:absolute;left:180px;top:780px;width:220px;height:120px;border-radius:60px;background:#D9D6CF;border:6px solid var(--ink)}
+.toggle i{position:absolute;left:8px;top:8px;width:92px;height:92px;border-radius:50%;background:#fff;border:5px solid var(--ink)}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:900}
+.chip{position:absolute;left:140px;width:800px;height:118px;border-radius:26px;border:5px solid #F7F3EA;color:#F7F3EA;font-size:46px;font-weight:900;display:flex;align-items:center;padding:0 34px;gap:22px}
+.term{position:absolute;left:100px;top:720px;width:880px;height:470px;border-radius:30px;background:#16141B;border:5px solid #F7F3EA;box-shadow:12px 12px 0 #000;padding:96px 44px 0}
+.term .bar3{position:absolute;left:30px;top:30px;display:flex;gap:14px}
+.term .bar3 i{width:24px;height:24px;border-radius:50%;background:#555}
+.term .ln{font-size:56px;font-weight:900;color:#F7F3EA;white-space:nowrap;height:84px}
+.term .pr{color:#FFD45C}
+.step{position:absolute;width:420px;height:150px;border-radius:28px;border:5px solid #F7F3EA;color:rgba(247,243,234,.45);font-size:46px;font-weight:900;text-align:center;line-height:140px}
+.arrow{position:absolute;font-size:60px;font-weight:900;color:#F7F3EA}
+.req{position:absolute;left:110px;width:860px;height:130px;border-radius:26px;background:#fff;border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);display:flex;align-items:center;padding:0 32px;gap:24px}
+.req b{font-size:46px;font-weight:900}
+.req span{margin-left:auto;font-size:40px;font-weight:900;color:var(--acc)}
+.cell{position:absolute;isolation:isolate;top:820px;width:104px;height:150px;border-radius:18px;border:5px solid var(--ink);background:#fff;text-align:center;font-size:44px;font-weight:900;line-height:140px}
+.cell i{position:absolute;inset:0;background:#FFD45C;border-radius:12px;transform-origin:0 50%;transform:scaleX(0);z-index:-1}
+.save{position:absolute;left:390px;top:760px;width:300px;height:300px;border-radius:60px;background:#fff;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink)}
+.cursor{position:absolute;width:90px;height:110px;z-index:30}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="57.4" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div id="bgc"></div><div class="dots"></div>
+ <div class="brandbox"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="chap" id="ch0">Claude Ship</div>
+ <div class="chap" id="ch1">1/3 코드 리뷰</div>
+ <div class="chap" id="ch2">2/3 PR 스튜어드</div>
+ <div class="chap" id="ch3">3/3 Claude 승인</div>
+ <div class="chap" id="ch4">/ship 명령</div>
+ <div class="src" id="src">Claude 공식 블로그·문서 · 2026-12-02 확인</div>
+
+ <!-- S1 hook -->
+ <div class="sc" id="s1">
+  <div class="cap"><span class="l"><span>깃허브 PR,</span></span><span class="l"><span>실패한 테스트를</span></span><span class="l"><span><span class="hi">Claude</span>가 고쳐요</span></span></div>
+  <div class="win" id="pr1" style="left:150px;top:690px;width:780px;height:470px;padding:34px 40px">
+   <div class="row"><span class="pill" style="background:#1FA866;color:#fff">Open</span><span class="t40">PR #41</span></div>
+   <div class="t48" style="margin-top:16px">로그인 버튼 고침</div>
+   <div class="prrow"><span class="k">테스트</span>
+     <span class="v ng" id="h_bad"><svg class="px chk" viewBox="0 0 8 8" style="width:48px;height:48px;vertical-align:-8px"><path d="M1 1h2v1h1v1h1V2h1V1h2v2H7v1H6v1h1v1h1v2H6V7H5V6H4v1H3v1H1V6h1V5h1V4H2V3H1z" fill="#E4462B"/></svg> 실패</span>
+     <span class="v ok" id="h_good" style="position:absolute;right:26px;opacity:0"><svg class="px chk" viewBox="0 0 8 8" style="width:48px;height:48px;vertical-align:-8px"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#1FA866"/></svg> 통과</span>
+   </div>
+  </div>
+  <div class="bubble" id="h_cm" style="left:520px;top:1150px;opacity:0">Claude: 커밋 1개</div>
+ </div>
+
+ <!-- S2 date -->
+ <div class="sc" id="s2">
+  <div class="cap"><span class="l"><span>11월 23일에 나온</span></span><span class="l"><span class="hi">Claude Ship</span></span></div>
+  <div class="cal" id="cal"><div class="top">2026년 11월</div><div class="d" id="calD">23</div></div>
+  <div class="pill" id="beta" style="position:absolute;left:740px;top:700px;background:#FFD45C;font-size:40px">베타 공개</div>
+ </div>
+
+ <!-- S3 three agents -->
+ <div class="sc" id="s3">
+  <div class="cap"><span class="l"><span>에이전트 <span class="hi">3개</span>가</span></span><span class="l"><span>PR 일을 나눠 맡아요</span></span></div>
+  <div class="win agent" id="ag1" style="left:60px">
+   <svg class="px ic" viewBox="0 0 10 10"><rect x="1" y="1" width="6" height="6" fill="#FFD45C"/><rect x="0" y="1" width="1" height="6" fill="#1C1A22"/><rect x="7" y="1" width="1" height="6" fill="#1C1A22"/><rect x="1" y="0" width="6" height="1" fill="#1C1A22"/><rect x="1" y="7" width="6" height="1" fill="#1C1A22"/><rect x="7" y="7" width="1" height="1" fill="#1C1A22"/><rect x="8" y="8" width="2" height="2" fill="#1C1A22"/></svg>
+   <div class="nm">코드 리뷰</div><div class="en">Code Review</div></div>
+  <div class="win agent" id="ag2" style="left:395px">
+   <svg class="px ic" viewBox="0 0 10 10"><rect x="6" y="0" width="3" height="3" fill="#1C1A22"/><rect x="5" y="3" width="2" height="2" fill="#1C1A22"/><rect x="3" y="5" width="2" height="2" fill="#1C1A22"/><rect x="1" y="7" width="2" height="2" fill="#1C1A22"/><rect x="7" y="1" width="1" height="1" fill="#FFD45C"/><rect x="0" y="9" width="2" height="1" fill="#E4462B"/></svg>
+   <div class="nm">PR 스튜어드</div><div class="en">PR Steward</div></div>
+  <div class="win agent" id="ag3" style="left:725px">
+   <svg class="px ic" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="#1FA866"/><rect x="0" y="0" width="10" height="1" fill="#1C1A22"/><rect x="0" y="9" width="10" height="1" fill="#1C1A22"/><rect x="0" y="0" width="1" height="10" fill="#1C1A22"/><rect x="9" y="0" width="1" height="10" fill="#1C1A22"/><path d="M2 5h1v1h1v1h1V6h1V5h1V4h1V3H7v1H6v1H5v1H4V5H3V4H2z" fill="#fff"/></svg>
+   <div class="nm">Claude 승인</div><div class="en">Approvals</div></div>
+ </div>
+
+ <!-- S4 code review reads surroundings -->
+ <div class="sc" id="s4">
+  <div class="cap"><span class="l"><span>① 코드 리뷰는</span></span><span class="l"><span>바뀐 줄 <span class="hi">주변</span>까지 읽어요</span></span></div>
+  <div class="code">
+   <div class="tab" style="left:30px">login.ts</div><div class="tab" id="tab2" style="left:270px;background:#fff">auth.ts</div>
+   <div class="win" style="left:0;top:66px;width:860px;height:470px;border-radius:0 30px 30px 30px">
+    <div class="ln" style="top:50px;width:420px;background:#C9C4BA"></div>
+    <div class="ln" style="top:110px;width:560px;background:#C9C4BA"></div>
+    <div class="ln" id="chg" style="top:170px;width:500px;background:#8FD9B0"></div>
+    <div class="ln" style="top:230px;width:380px;background:#C9C4BA"></div>
+    <div class="ln" style="top:290px;width:620px;background:#C9C4BA"></div>
+    <div class="ln" style="top:350px;width:300px;background:#C9C4BA"></div>
+    <div class="ln" style="top:410px;width:480px;background:#C9C4BA"></div>
+    <div class="t34" style="position:absolute;right:40px;top:150px;color:#1FA866">← 바뀐 줄</div>
+   </div>
+   <div class="lens" id="lens" style="left:120px;top:110px"></div>
+   <div class="pin" id="pin1" style="left:560px;top:330px;opacity:0">!</div>
+   <div class="pin" id="pin2" style="left:700px;top:440px;opacity:0">!</div>
+  </div>
+ </div>
+
+ <!-- S5 severity -->
+ <div class="sc" id="s5">
+  <div class="cap"><span class="l"><span>찾은 문제는</span></span><span class="l"><span><span class="hi">중요도</span>별로 표시해요</span></span></div>
+  <div class="tag" id="sv1" style="top:740px;background:#FFD9D1"><b>Important</b><span>꼭 고칠 것</span></div>
+  <div class="tag" id="sv2" style="top:900px;background:#FFF0B8"><b>Nit</b><span>사소한 것</span></div>
+  <div class="tag" id="sv3" style="top:1060px;background:#E6E2DA"><b>Pre-existing</b><span>원래 있던 문제</span></div>
+ </div>
+
+ <!-- S6 depth -->
+ <div class="sc" id="s6">
+  <div class="cap"><span class="l"><span>리뷰 깊이는</span></span><span class="l"><span>저장소마다 <span class="hi">3단계</span></span></span></div>
+  <div class="slider"><div class="knob" id="knob"></div></div>
+  <div class="lv" style="left:10px"><b>Quick</b><i>빠르게</i></div>
+  <div class="lv" style="left:410px"><b>Standard</b><i>보통</i></div>
+  <div class="lv" style="left:810px"><b>Deep</b><i>깊게</i></div>
+  <div class="pill" id="repoP" style="position:absolute;left:330px;top:1140px;font-size:38px">저장소마다 선택</div>
+ </div>
+
+ <!-- S7 steward fixes -->
+ <div class="sc" id="s7">
+  <div class="cap"><span class="l"><span>② PR 스튜어드는</span></span><span class="l"><span><span class="hi">빨간불</span>을 고쳐요</span></span></div>
+  <div class="win" style="left:150px;top:700px;width:780px;height:470px;padding:20px 40px">
+   <div class="prrow" id="r1"><span class="k">테스트</span><span class="v" id="r1v" style="position:relative;width:60px"><svg class="px x" viewBox="0 0 8 8" style="width:48px;height:48px;position:absolute;right:0;top:-24px"><path d="M1 1h2v1h1v1h1V2h1V1h2v2H7v1H6v1h1v1h1v2H6V7H5V6H4v1H3v1H1V6h1V5h1V4H2V3H1z" fill="#E4462B"/></svg><span class="ok y" style="position:absolute;right:0;top:-44px;opacity:0;font-size:64px">✓</span></span></div>
+   <div class="prrow" id="r2"><span class="k">머지 충돌</span><span class="v" id="r2v" style="position:relative;width:60px"><svg class="px x" viewBox="0 0 8 8" style="width:48px;height:48px;position:absolute;right:0;top:-24px"><path d="M1 1h2v1h1v1h1V2h1V1h2v2H7v1H6v1h1v1h1v2H6V7H5V6H4v1H3v1H1V6h1V5h1V4H2V3H1z" fill="#E4462B"/></svg><span class="ok y" style="position:absolute;right:0;top:-44px;opacity:0;font-size:64px">✓</span></span></div>
+   <div class="prrow" id="r3"><span class="k">리뷰 댓글</span><span class="v" id="r3v" style="position:relative;width:60px"><span class="ng x" style="position:absolute;right:0;top:-30px">2</span><span class="ok y" style="position:absolute;right:0;top:-44px;opacity:0;font-size:64px">✓</span></span></div>
+  </div>
+ </div>
+
+ <!-- S8 undo comment -->
+ <div class="sc" id="s8">
+  <div class="cap"><span class="l"><span>고칠 때마다</span></span><span class="l"><span><span class="hi">되돌리는 법</span>도 남겨요</span></span></div>
+  <div class="win" id="cmt" style="left:120px;top:720px;width:840px;height:430px;padding:36px 40px">
+   <div class="row"><div class="av" style="width:80px;height:80px;background:#FFD45C"></div><div class="t40">Claude PR Steward</div></div>
+   <div class="t40" id="c1" style="margin-top:34px">· 바꾼 것: 테스트 수정</div>
+   <div class="t40" id="c2" style="margin-top:22px">· 되돌리는 법: 이 커밋 되돌리기</div>
+  </div>
+ </div>
+
+ <!-- S9 no approve/merge -->
+ <div class="sc" id="s9">
+  <div class="cap"><span class="l"><span>근데 <span class="hi">승인·병합</span>은</span></span><span class="l"><span>사람 몫이에요</span></span></div>
+  <div class="btn" style="left:150px;top:860px">Approve</div>
+  <div class="btn" style="left:600px;top:860px">Merge</div>
+  <div id="stp" style="position:absolute;left:0;top:0"></div>
+ </div>
+
+ <!-- S10 stop -->
+ <div class="sc" id="s10">
+  <div class="cap"><span class="l"><span>멈추고 싶으면 댓글로</span></span><span class="l"><span class="hi">@claude stop</span></span></div>
+  <div class="input"><span id="typed"></span><span class="caret" id="caret"></span></div>
+  <div class="lbl" id="lbl">claude-pr-steward-watching</div>
+  <div class="strike" id="strk"></div>
+ </div>
+
+ <!-- S11 approvals -->
+ <div class="sc" id="s11">
+  <div class="cap"><span class="l"><span>③ Claude 승인은</span></span><span class="l"><span><span class="hi">남은 승인</span>을 알려 줘요</span></span></div>
+  <div class="win" style="left:120px;top:730px;width:840px;height:420px;padding:40px">
+   <div class="t48">승인 필요: <span class="hi">1명 더</span></div>
+   <div class="row" style="margin-top:46px;gap:30px">
+    <div class="av" id="av1" style="background:#8FD9B0"></div><div class="av" id="av2" style="background:#8FD9B0"></div><div class="av" id="av3" style="background:#fff;border-style:dashed"></div>
+    <div class="t40" style="margin-left:10px">2 / 3</div>
+   </div>
+  </div>
+ </div>
+
+ <!-- S12 policy file -->
+ <div class="sc" id="s12">
+  <div class="cap"><span class="l"><span>폴더마다</span></span><span class="l"><span>승인 <span class="hi">인원</span>을 정해요</span></span></div>
+  <div class="win" style="left:110px;top:700px;width:860px;height:500px;padding:30px 40px">
+   <div class="t40" style="background:#1C1A22;color:#FFD45C;display:inline-block;padding:6px 20px;border-radius:12px">.claude/approvals.yml</div>
+   <div class="yrow" id="y1" style="margin-top:18px">결제 코드 <span style="margin-left:auto" class="hi">사람 2명</span></div>
+   <div class="yrow" id="y2">문서 <span style="margin-left:auto;color:#1FA866">Claude 승인 OK</span></div>
+   <div class="t34" style="margin-top:20px;color:rgba(28,26,34,.5)">예시 화면</div>
+  </div>
+ </div>
+
+ <!-- S13 observe mode -->
+ <div class="sc" id="s13">
+  <div class="cap"><span class="l"><span>처음엔 <span class="hi">관찰 모드</span>로</span></span><span class="l"><span>판단만 보여 줘요</span></span></div>
+  <div class="toggle" id="tg"><i id="tgk"></i></div>
+  <div class="t48" style="position:absolute;left:440px;top:810px">관찰 모드</div>
+  <div class="win" style="left:150px;top:990px;width:780px;height:190px;text-align:center;padding-top:22px">
+   <div class="t34" style="color:rgba(28,26,34,.6)">Claude가 승인한 PR</div>
+   <div style="font-size:80px;font-weight:900;line-height:1.1" id="zero">0건</div>
+  </div>
+ </div>
+
+ <!-- S14 dark: who -->
+ <div class="sc dark" id="s14">
+  <div class="cap"><span class="l"><span>쓸 수 있는 요금제는</span></span><span class="l"><span class="hi">Team·Enterprise</span></span></div>
+  <div class="chip" id="k1" style="top:740px">깃허브 저장소만</div>
+  <div class="chip" id="k2" style="top:890px">쓴 만큼 토큰으로 과금</div>
+  <div class="chip" id="k3" style="top:1040px">스튜어드·승인은 베타</div>
+ </div>
+
+ <!-- S15 dark: /ship -->
+ <div class="sc dark" id="s15">
+  <div class="cap"><span class="l"><span>관리자가 아니라면</span></span><span class="l"><span><span class="hi">/ship</span> 한 줄</span></span></div>
+  <div class="term"><div class="bar3"><i></i><i></i><i></i></div>
+   <div class="ln" style="color:rgba(247,243,234,.5)">Claude Code</div>
+   <div class="ln"><span class="pr">&gt; </span><span id="shipT"></span><span class="caret" id="caret2" style="background:#F7F3EA"></span></div>
+  </div>
+ </div>
+
+ <!-- S16 dark: ship steps -->
+ <div class="sc dark" id="s16">
+  <div class="cap"><span class="l"><span>PR 열고 리뷰하고</span></span><span class="l"><span><span class="hi">병합</span>만 직접 해요</span></span></div>
+  <div class="step" id="st1" style="left:90px;top:700px">① PR 열기</div>
+  <div class="step" id="st2" style="left:570px;top:700px">② 리뷰</div>
+  <div class="step" id="st3" style="left:90px;top:900px">③ 지켜보며 수정</div>
+  <div class="step" id="st4" style="left:570px;top:900px">④ 병합은 직접</div>
+  <div class="arrow" style="left:518px;top:735px">→</div>
+  <div class="arrow" style="left:518px;top:935px">→</div>
+ </div>
+
+ <!-- S17 requirements -->
+ <div class="sc" id="s17">
+  <div class="cap"><span class="l"><span>쓰기 전에</span></span><span class="l"><span><span class="hi">버전</span>부터 확인해요</span></span></div>
+  <div class="req" id="q1" style="top:700px"><b>Claude Code</b><span>2.1.330 이상</span></div>
+  <div class="req" id="q2" style="top:870px"><b>GitHub CLI</b><span>2.63 이상</span></div>
+  <div class="req" id="q3" style="top:1040px"><b>git</b><span>2.38 이상</span></div>
+  <div class="t34" id="q4" style="position:absolute;left:0;right:0;top:1206px;text-align:center">gh auth login 으로 로그인</div>
+ </div>
+
+ <!-- S18 7 days -->
+ <div class="sc" id="s18">
+  <div class="cap"><span class="l"><span>자동으로 지켜보는 건</span></span><span class="l"><span><span class="hi">최대 7일</span>이에요</span></span></div>
+  <div id="cells"></div>
+  <div class="win" style="left:190px;top:1050px;width:700px;height:130px;background:#16141B;text-align:center;line-height:118px;font-size:50px;font-weight:900;color:#F7F3EA"><span style="color:#FFD45C">&gt; </span>/ship stop <span class="t34" style="color:rgba(247,243,234,.6)">멈추기</span></div>
+ </div>
+
+ <!-- S19 caution -->
+ <div class="sc" id="s19">
+  <div class="cap"><span class="l"><span>AI라서 버그를</span></span><span class="l"><span><span class="hi">놓칠 수도</span> 있어요</span></span></div>
+  <div class="lens" id="lens2" style="left:400px;top:700px"></div>
+  <svg class="px" id="bug" viewBox="0 0 8 8" style="position:absolute;left:470px;top:760px;width:110px;height:110px"><rect x="2" y="1" width="4" height="6" fill="#E4462B"/><rect x="0" y="2" width="2" height="1" fill="#1C1A22"/><rect x="6" y="2" width="2" height="1" fill="#1C1A22"/><rect x="0" y="5" width="2" height="1" fill="#1C1A22"/><rect x="6" y="5" width="2" height="1" fill="#1C1A22"/><rect x="3" y="0" width="2" height="1" fill="#1C1A22"/><rect x="3" y="3" width="2" height="1" fill="#1C1A22"/></svg>
+  <div class="pill" id="use" style="position:absolute;left:170px;top:1110px;font-size:38px;background:#FFD45C">/ship은 내 사용량에서 차감돼요</div>
+ </div>
+
+ <!-- S20 save -->
+ <div class="sc" id="s20">
+  <div class="cap"><span class="l"><span>PR 고치기 맡길 때</span></span><span class="l"><span><span class="hi">저장</span>해 두세요</span></span></div>
+  <div class="save" id="save"><svg class="px" viewBox="0 0 8 8" style="position:absolute;left:70px;top:60px;width:150px;height:170px"><path id="savep" d="M1 0h6v8L4 6 1 8z" fill="#fff" stroke="#1C1A22" stroke-width=".6"/></svg></div>
+  <svg class="px cursor" id="cur" viewBox="0 0 9 11" style="left:760px;top:1150px"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v1h1v2H5v-1H4V9H3v1H2v1H1v-1H0z" fill="#1C1A22"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1H4v1h1v1H4V8H3v1H2V8H1z" fill="#fff"/></svg>
+ </div>
+
+ <div class="floor"></div>
+ <div id="shadow"></div>
+ <div id="slime"><img id="m_base" class="on" src="slime/base.png"><img id="m_glint" src="slime/glint.png"><img id="m_surprise" src="slime/surprise.png"><img id="m_excited" src="slime/excited.png"><img id="m_smile" src="slime/smile.png"><img id="m_think" src="slime/think.png"><img id="m_sweat" src="slime/sweat.png"><img id="m_serious" src="slime/serious.png"><img id="m_wink" src="slime/wink.png"><img id="m_sad" src="slime/sad.png"><img id="m_sleepy" src="slime/sleepy.png"><img id="m_proud" src="slime/proud.png"><img id="m_doubt" src="slime/doubt.png"><img id="m_star" src="slime/star.png"><img id="m_dizzy" src="slime/dizzy.png"></div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+
+<script>
+(function(){
+ const D=57.4;
+ const tl=gsap.timeline({paused:true});
+ const S='#slime',SH='#shadow';
+ const moodAt=[[0,'base'],[2.3,'surprise'],[3.4,'glint'],[6.2,'excited'],[9.0,'think'],[11.8,'base'],[17.4,'base'],[19.3,'smile'],[23.0,'serious'],[25.8,'base'],[37.0,'sweat'],[39.8,'wink'],[42.6,'star'],[45.8,'base'],[51.4,'doubt'],[54.2,'proud']];
+ const setMood=t=>{let m='base';for(const [s,k] of moodAt) if(t>=s) m=k;document.querySelectorAll('#slime img').forEach(i=>i.classList.toggle('on',i.id==='m_'+m));};
+ const clock={t:0};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>setMood(clock.t)},0);
+
+ const hop=(t,n,h=60,d=0.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+   tl.to(S,{y:'-='+h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+     .to(S,{y:'+='+h,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+     .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+     .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+     .to(SH,{scale:.7,opacity:.5,duration:d*.45},s).to(SH,{scale:1,opacity:1,duration:d*.4},s+d*.45);}};
+ const squish=t=>tl.to(S,{scaleY:.82,scaleX:1.14,duration:.08},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.08);
+ const moveTo=(x,t,d=.45)=>{tl.to(S,{x,duration:d,ease:'power2.inOut'},t).to(SH,{x,duration:d,ease:'power2.inOut'},t);};
+ const cap=(id,t)=>tl.from(id+' .cap .l>span',{yPercent:115,duration:.38,ease:'power3.out',stagger:.32},t);
+ const scene=(id,t0,t1)=>{tl.set(id,{opacity:1},t0); if(t1) tl.set(id,{opacity:0},t1);};
+ const chap=(id,t0,t1)=>{tl.fromTo(id,{opacity:0,y:-20},{opacity:1,y:0,duration:.3,ease:'back.out(2)'},t0); if(t1) tl.to(id,{opacity:0,duration:.15},t1-.15);};
+ const bg=(c,t)=>tl.to('#bgc',{backgroundColor:c,duration:.35,ease:'power2.inOut'},t);
+ const wipe=t=>{const r=M.halftoneWipe(tl,t,{});tl.set(r.w,{opacity:0},0);tl.set(r.w,{opacity:1},t-0.46);tl.set(r.w,{opacity:0},t+0.47);};
+ const pop=(sel,t,o={})=>tl.fromTo(sel,{scale:.3,opacity:0,...(o.from||{})},{scale:1,opacity:1,duration:.4,ease:'back.out(2)',...(o.to||{})},t);
+
+ // ===== S1 hook 0-3.4 =====
+ scene('#s1',0,3.4); chap('#ch0',0.3,9.0);
+ tl.set(S,{y:-1500}).set(SH,{scale:.2,opacity:0});
+ tl.to(S,{y:0,duration:.42,ease:'power3.in'},0.05).to(SH,{scale:1,opacity:1,duration:.42,ease:'power3.in'},0.05);
+ squish(0.47);
+ cap('#s1',0.15);
+ tl.fromTo('#pr1',{y:120,opacity:0,rotation:3},{y:0,opacity:1,rotation:0,duration:.45,ease:'back.out(1.6)'},0.4);
+ tl.fromTo('#h_bad',{scale:2,opacity:0},{scale:1,opacity:1,duration:.25,ease:'power4.in'},0.9);
+ tl.to('#pr1',{x:10,duration:.05,yoyo:true,repeat:3},1.15);
+ pop('#h_cm',1.6,{from:{y:40}});
+ tl.to('#h_bad',{opacity:0,duration:.15},2.2);
+ tl.fromTo('#h_good',{scale:2,opacity:0},{scale:1,opacity:1,duration:.25,ease:'power4.in'},2.25);
+ tl.to('#pr1',{boxShadow:'12px 12px 0 #1FA866',duration:.2},2.3);
+ hop(2.5,1,70);
+ // move slime to corner for body
+ tl.to(S,{scale:.78,duration:.4,ease:'power2.inOut'},3.1); moveTo(-330,3.1,.4);
+ tl.to(SH,{scale:.78,duration:.4},3.1);
+
+ // ===== S2 date 3.4-6.2 =====
+ scene('#s2',3.4,6.2); cap('#s2',3.4);
+ tl.fromTo('#cal',{y:-500,rotation:-8},{y:0,rotation:-3,duration:.45,ease:'back.out(1.4)'},3.5);
+ const dn={v:1}; tl.fromTo(dn,{v:1},{v:23,duration:.9,ease:'power2.out',onUpdate:()=>{document.getElementById('calD').textContent=Math.round(dn.v)}},3.9);
+ pop('#beta',4.9,{from:{rotation:-20},to:{rotation:8}});
+ hop(5.0,1,50);
+
+ // ===== S3 agents 6.2-9.0 =====
+ scene('#s3',6.2,9.0); cap('#s3',6.2);
+ ['#ag1','#ag2','#ag3'].forEach((a,k)=>tl.fromTo(a,{x:[350,0,-350][k],y:200,scale:.3,opacity:0},{x:0,y:0,scale:1,opacity:1,duration:.5,ease:'back.out(1.7)'},6.6+k*.18));
+ squish(6.55);
+ ['#ag1','#ag2','#ag3'].forEach((a,k)=>tl.to(a,{y:-24,duration:.2,yoyo:true,repeat:1,ease:'sine.inOut'},7.8+k*.15));
+
+ // ===== chapter 1: code review 9.0-17.4 =====
+ wipe(9.0); bg('#D6F0E8',9.0); chap('#ch1',9.1,17.4);
+ scene('#s4',9.0,11.8); cap('#s4',9.05);
+ tl.fromTo('#lens',{x:-200,opacity:0},{x:0,opacity:1,duration:.35},9.3)
+   .to('#lens',{x:280,y:60,duration:.7,ease:'sine.inOut'},9.7)
+   .to('#lens',{x:540,y:-40,duration:.6,ease:'sine.inOut'},10.4)
+   .to('#tab2',{backgroundColor:'#FFD45C',duration:.2},10.6);
+ pop('#pin1',10.5); pop('#pin2',10.9);
+ tl.to(S,{y:-30,duration:.15,yoyo:true,repeat:1},10.5);
+
+ scene('#s5',11.8,14.6); cap('#s5',11.8);
+ ['#sv1','#sv2','#sv3'].forEach((a,k)=>tl.fromTo(a,{x:900,rotation:4},{x:0,rotation:0,duration:.4,ease:'power3.out'},12.2+k*.4));
+ tl.to('#sv1',{scale:1.05,duration:.2,yoyo:true,repeat:1},13.6);
+ hop(13.5,1,40);
+
+ scene('#s6',14.6,17.4); cap('#s6',14.6);
+ tl.fromTo('#knob',{x:0},{x:0,duration:.01},14.6)
+   .to('#knob',{x:400,duration:.45,ease:'back.out(1.5)'},15.3)
+   .to('#knob',{x:800,duration:.45,ease:'back.out(1.5)'},15.9)
+   .to('#knob',{x:400,duration:.45,ease:'back.out(1.5)'},16.5);
+ pop('#repoP',15.0);
+
+ // ===== chapter 2: steward 17.4-28.6 =====
+ wipe(17.4); bg('#E6E0FA',17.4); chap('#ch2',17.5,28.6);
+ scene('#s7',17.4,20.2); cap('#s7',17.4);
+ const fix=(r,t)=>{tl.to(r+'v .x',{scale:0,opacity:0,duration:.12},t)
+     .fromTo(r+'v .y',{scale:2,opacity:0},{scale:1,opacity:1,duration:.22,ease:'power4.in'},t+.12)
+     .to(r,{backgroundColor:'#D8F3E3',duration:.2},t+.12);};
+ fix('#r1',18.3); fix('#r2',18.8); fix('#r3',19.3);
+ hop(19.4,1,60);
+
+ scene('#s8',20.2,23.0); cap('#s8',20.2);
+ tl.fromTo('#cmt',{y:200,opacity:0},{y:0,opacity:1,duration:.4,ease:'back.out(1.5)'},20.4);
+ tl.from('#c1',{x:-60,opacity:0,duration:.3},21.0).from('#c2',{x:-60,opacity:0,duration:.3},21.6);
+ tl.to('#c2',{color:'#E4462B',duration:.2},22.0);
+
+ scene('#s9',23.0,25.8); cap('#s9',23.0);
+ M.stamp(tl,23.9,{parent:document.getElementById('stp'),x:300,y:1050,text:'사람이 직접',color:'#E4462B'});
+ squish(24.2);
+
+ scene('#s10',25.8,28.6); cap('#s10',25.8);
+ const txt='@claude stop'; const ty={n:0};
+ tl.fromTo(ty,{n:0},{n:txt.length,duration:1.0,ease:'none',onUpdate:()=>{document.getElementById('typed').textContent=txt.slice(0,Math.round(ty.n))}},26.2);
+ tl.to('#strk',{width:640,duration:.3,ease:'power2.out'},27.4).to('#lbl',{opacity:.35,duration:.3},27.5);
+
+ // ===== chapter 3: approvals 28.6-37.0 =====
+ wipe(28.6); bg('#FFE3D2',28.6); chap('#ch3',28.7,37.0);
+ scene('#s11',28.6,31.4); cap('#s11',28.6);
+ pop('#av1',29.2); pop('#av2',29.45); pop('#av3',29.7);
+ tl.to('#av3',{scale:1.12,duration:.25,yoyo:true,repeat:3},30.1);
+ tl.to(S,{y:-30,duration:.15,yoyo:true,repeat:1},30.1);
+
+ scene('#s12',31.4,34.2); cap('#s12',31.4);
+ tl.from('#y1',{x:-80,opacity:0,duration:.3},32.0).from('#y2',{x:-80,opacity:0,duration:.3},32.6);
+ hop(33.2,1,40);
+
+ scene('#s13',34.2,37.0); cap('#s13',34.2);
+ tl.to('#tg',{backgroundColor:'#1FA866',duration:.2},34.9).to('#tgk',{x:100,duration:.25,ease:'back.out(2)'},34.9);
+ tl.fromTo('#zero',{scale:2,opacity:0},{scale:1,opacity:1,duration:.3,ease:'power4.in'},35.6);
+
+ // ===== dark: who + /ship 37.0-45.8 =====
+ bg('#16141B',37.0); tl.to('.dots',{opacity:.08,duration:.3},37.0); chap('#ch4',39.8,51.4);
+ tl.to('#src',{color:'rgba(247,243,234,.55)',duration:.3},37.0);
+ tl.to('.floor',{background:'rgba(247,243,234,.2)',duration:.3},37.0);
+ scene('#s14',37.0,39.8); cap('#s14',37.0);
+ ['#k1','#k2','#k3'].forEach((a,k)=>tl.fromTo(a,{x:-900},{x:0,duration:.4,ease:'power3.out'},37.5+k*.45));
+ scene('#s15',39.8,42.6); cap('#s15',39.8);
+ const st='/ship'; const sy={n:0};
+ tl.fromTo(sy,{n:0},{n:st.length,duration:.6,ease:'none',onUpdate:()=>{document.getElementById('shipT').textContent=st.slice(0,Math.round(sy.n))}},40.5);
+ tl.to('#caret2',{opacity:0,duration:.01,yoyo:true,repeat:5,repeatDelay:.25},41.2);
+ tl.to(S,{y:-40,duration:.15,yoyo:true,repeat:1},41.2);
+ scene('#s16',42.6,45.8); cap('#s16',42.6);
+ ['#st1','#st2','#st3','#st4'].forEach((a,k)=>tl.to(a,{color:'#16141B',backgroundColor:k==3?'#FFD45C':'#F7F3EA',duration:.2},43.1+k*.6));
+ hop(44.9,1,60);
+
+ // ===== back to light 45.8- =====
+ bg('#FFF1D2',45.8); tl.to('.dots',{opacity:.35,duration:.3},45.8);
+ tl.to('#src',{color:'rgba(28,26,34,.55)',duration:.3},45.8);
+ tl.to('.floor',{background:'rgba(28,26,34,.18)',duration:.3},45.8);
+ wipe(45.8);
+ scene('#s17',45.8,48.6); cap('#s17',45.8);
+ ['#q1','#q2','#q3'].forEach((a,k)=>tl.fromTo(a,{x:900},{x:0,duration:.35,ease:'power3.out'},46.2+k*.4));
+ tl.from('#q4',{opacity:0,y:20,duration:.3},47.6);
+
+ scene('#s18',48.6,51.4); cap('#s18',48.6);
+ const cells=document.getElementById('cells');
+ for(let i=0;i<7;i++){const c=document.createElement('div');c.className='cell';c.style.left=(126+i*120)+'px';c.innerHTML='<i></i>'+(i+1);c.style.zIndex=1;cells.appendChild(c);}
+ cells.querySelectorAll('.cell i').forEach((c,k)=>tl.to(c,{scaleX:1,duration:.12},49.1+k*.17));
+ tl.to(S,{y:-30,duration:.15,yoyo:true,repeat:1},50.4);
+
+ scene('#s19',51.4,54.2); cap('#s19',51.4);
+ tl.fromTo('#bug',{x:-300,y:200},{x:0,y:0,duration:.5,ease:'power2.out'},51.8)
+   .to('#bug',{x:420,y:300,duration:.6,ease:'power2.in'},52.5);
+ tl.to('#lens2',{rotation:-20,duration:.2,yoyo:true,repeat:1},52.6);
+ pop('#use',53.1);
+
+ // ===== S20 closing 54.2-57.4 =====
+ scene('#s20',54.2); cap('#s20',54.2);
+ tl.to(S,{scale:1,duration:.4,ease:'power2.inOut'},54.2).to(SH,{scale:1,duration:.4},54.2); moveTo(0,54.2,.4);
+ pop('#save',54.5);
+ tl.fromTo('#cur',{x:120,y:120,opacity:0},{x:-170,y:-200,opacity:1,duration:.6,ease:'power2.out'},55.0);
+ tl.to('#save',{scale:.9,duration:.08,yoyo:true,repeat:1},55.65).to('#savep',{attr:{fill:'#FFD45C'},duration:.1},55.7);
+ hop(55.9,2,70,.45);
+ tl.to('#cam',{scale:1.08,duration:.8,ease:'power2.in'},56.6);
+
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>
