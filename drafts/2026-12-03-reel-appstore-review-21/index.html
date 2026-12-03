@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="motions.css">
+<script src="gsap.min.js"></script>
+<script src="motions.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--u-paper:#F4EFE4;--u-gridline:rgba(27,26,34,.07);--u-night:#111318;--u-ink:#1B1A22;--u-mute:#C9C1B2;--u-key:#13A06A;--u-card:#FFFFFF;--u-cardline:rgba(27,26,34,.10);--u-red:#E5483A;
+ --key2:#43E39F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#F4EFE4;font-family:P;color:var(--u-ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+#stage{position:absolute;inset:0}
+.brandbox{position:absolute;left:46px;top:136px;width:290px;height:60px;border-radius:16px;background:#1B1A22}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.chap{position:absolute;right:64px;top:138px;height:62px;padding:0 24px;border-radius:18px;background:#1B1A22;color:#fff;font-size:34px;font-weight:900;line-height:62px;white-space:nowrap;opacity:0}
+.chap b{color:var(--key2);margin-right:12px}
+.src{position:absolute;left:64px;top:212px;font-size:28px;font-weight:700;color:rgba(27,26,34,.5);white-space:nowrap}
+.dk .src{color:rgba(255,255,255,.45)}
+.sc{position:absolute;inset:0;opacity:0}
+/* caption: 위쪽 굵은 자막, 핵심어 하나만 색 */
+.cap{position:absolute;left:40px;right:40px;top:268px;text-align:center;font-weight:900;font-size:92px;letter-spacing:-3px;line-height:1.16;word-break:keep-all}
+.cap .l{display:block;padding:2px 0}
+.cap .l span{display:inline-block;margin:0 .12em}
+.cap .k{color:var(--u-key)}
+.sc.dark .cap{color:#F6F2EA}.sc.dark .cap .k{color:var(--key2)}
+.cap.big3 .l:last-child{font-size:110px}
+/* small things */
+.pill{position:absolute;padding:12px 28px;border-radius:999px;font-size:38px;font-weight:900;white-space:nowrap;background:#1B1A22;color:#fff}
+.pill.g{background:var(--u-key)}.pill.r{background:var(--u-red)}
+.pill.w{background:#fff;color:var(--u-ink);border:3px solid var(--u-cardline)}
+.row{display:flex;align-items:center;gap:22px}
+.rw{display:flex;align-items:center;gap:20px;height:104px;border-radius:22px;background:#F4F1EA;padding:0 28px;margin-top:18px;font-size:42px;font-weight:900;letter-spacing:-1px}
+.u-card.dark .rw{background:rgba(255,255,255,.06)}
+.rw .v{margin-left:auto;font-size:38px}
+.ok{color:var(--u-key)}.ng{color:var(--u-red)}
+.ico{width:60px;height:60px;flex:none}
+svg.px{shape-rendering:crispEdges}
+.barbox{height:70px;border-radius:20px;background:#ECE7DD;overflow:hidden;position:relative}
+.barbox b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:20px}
+.blab{display:flex;justify-content:space-between;font-size:38px;font-weight:900;margin:22px 4px 12px}
+.phone{position:absolute;left:380px;top:600px;width:320px;height:580px;border-radius:52px;background:#1B1A22;padding:18px}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:36px;background:#fff;overflow:hidden}
+.phone .ln{height:44px;border-radius:12px;background:#ECE7DD;margin:22px 22px 0}
+.phone .crash{position:absolute;inset:0;background:var(--u-red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:40px;font-weight:900;text-align:center;line-height:1.2;opacity:0}
+.tog{position:relative;width:220px;height:116px;border-radius:58px;background:#CFC8BA;flex:none}
+.tog i{position:absolute;left:10px;top:10px;width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.field{height:96px;border-radius:20px;border:3px solid var(--u-cardline);background:#FAF8F3;display:flex;align-items:center;padding:0 26px;font-size:42px;font-weight:800;margin-top:10px}
+.flab{font-size:34px;font-weight:800;color:rgba(27,26,34,.55);margin-top:22px}
+.bub{display:inline-block;padding:20px 28px;border-radius:26px;font-size:40px;font-weight:900;line-height:1.25}
+.optc{position:absolute;top:640px;width:420px;height:400px;border-radius:32px;background:#fff;border:3px solid var(--u-cardline);box-shadow:0 30px 60px -20px rgba(27,26,34,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;font-size:48px;font-weight:900;letter-spacing:-1px;line-height:1.2}
+.chkr{display:flex;align-items:center;gap:24px;height:112px;border-radius:26px;background:#fff;border:3px solid var(--u-cardline);box-shadow:0 18px 40px -18px rgba(27,26,34,.3);padding:0 30px;margin-bottom:20px;font-size:44px;font-weight:900;letter-spacing:-1px;opacity:0}
+.chkr .bx{width:62px;height:62px;border-radius:16px;background:#ECE7DD;position:relative;flex:none}
+.chkr .bx svg{position:absolute;inset:7px;opacity:0}
+/* slime */
+.floor{position:absolute;left:60px;right:60px;top:1518px;height:5px;border-radius:3px;background:rgba(27,26,34,.12)}
+#slime{position:absolute;left:60px;top:1294px;width:256px;height:224px;transform-origin:50% 100%;z-index:20}
+#slime img{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.on{opacity:1}
+#shadow{position:absolute;left:88px;top:1506px;width:200px;height:24px;border-radius:50%;background:rgba(27,26,34,.25);z-index:19}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:60}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="56.8" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div id="stage"></div>
+ <div class="brandbox"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src" id="src">Apple Developer: App Review · 심사 지침 · 계정 삭제 안내 · 2026-12-03 확인</div>
+ <div class="chap" id="chap"><b id="chapn">1/3</b><span id="chapt">2.1 완성도</span></div>
+ <div class="floor"></div>
+ <div id="shadow"></div>
+ <div id="slime"><img id="m_base" class="on" src="slime/base.png"><img id="m_glint" src="slime/glint.png"><img id="m_surprise" src="slime/surprise.png"><img id="m_excited" src="slime/excited.png"><img id="m_smile" src="slime/smile.png"><img id="m_think" src="slime/think.png"><img id="m_sweat" src="slime/sweat.png"><img id="m_serious" src="slime/serious.png"><img id="m_wink" src="slime/wink.png"><img id="m_sad" src="slime/sad.png"><img id="m_sleepy" src="slime/sleepy.png"><img id="m_proud" src="slime/proud.png"><img id="m_doubt" src="slime/doubt.png"><img id="m_star" src="slime/star.png"><img id="m_dizzy" src="slime/dizzy.png"></div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+<script>
+(function(){
+const D = 56.8;
+const tl = gsap.timeline({paused:true});
+const $ = s => document.querySelector(s);
+const EV = []; const sfx = (t, k, v) => EV.push(v == null ? [+t.toFixed(2), k] : [+t.toFixed(2), k, v]);
+function E(tag, cls, parent, html, style){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; if(style) Object.assign(e.style, style); parent.appendChild(e); return e; }
+const CHK = c => `<svg class="px ico" viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="${c||'#13A06A'}"/></svg>`;
+const XX = c => `<svg class="px ico" viewBox="0 0 8 8"><path d="M1 1h2v1h1v1h0V2h1V1h2v2H6v1H5v0h1v1h1v2H5V6H4V5H3v1H2v1H1V5h1V4h1V3H2V2H1z" fill="${c||'#E5483A'}"/></svg>`;
+const BG = M.bgSetup({el: $('#cam'), mode:'light'});
+const stage = $('#stage');
+
+// ---------- 슬라임 표정 (시각으로 계산)
+const moodAt = [[0,'base'],[1.6,'surprise'],[3.8,'glint'],[6.9,'sad'],[9.4,'think'],[12.9,'sweat'],[15.1,'serious'],[17.9,'wink'],[21.1,'smile'],[23.4,'base'],
+ [29.0,'doubt'],[31.8,'base'],[35.0,'dizzy'],[37.4,'base'],[42.9,'sleepy'],[44.4,'base'],[51.4,'proud'],[54.2,'excited']];
+const setMood = t => { let m = 'base'; for(const [s,k] of moodAt) if(t >= s) m = k;
+  document.querySelectorAll('#slime img').forEach(i => i.classList.toggle('on', i.id === 'm_' + m)); };
+const clock = {t:0};
+tl.to(clock, {t:D, duration:D, ease:'none', onUpdate:() => setMood(clock.t)}, 0);
+
+const S = '#slime', SH = '#shadow';
+const hop = (t, n, h, d) => { h = h || 60; d = d || 0.42; for(let k = 0; k < n; k++){ const s = t + k*d;
+  tl.to(S, {y:'-=' + h, scaleY:1.06, scaleX:.95, duration:d*.45, ease:'power2.out'}, s)
+    .to(S, {y:'+=' + h, scaleY:1, scaleX:1, duration:d*.4, ease:'power2.in'}, s + d*.45)
+    .to(S, {scaleY:.86, scaleX:1.12, duration:d*.07, ease:'none'}, s + d*.85)
+    .to(S, {scaleY:1, scaleX:1, duration:d*.08, ease:'none'}, s + d*.92)
+    .to(SH, {scale:.7, opacity:.5, duration:d*.45}, s).to(SH, {scale:1, opacity:1, duration:d*.4}, s + d*.45); } };
+const squish = t => tl.to(S, {scaleY:.82, scaleX:1.14, duration:.08}, t).to(S, {scaleY:1, scaleX:1, duration:.3, ease:'elastic.out(1,.4)'}, t + .08);
+const look = (t, dx) => tl.to([S, SH], {x:dx, duration:.4, ease:'power2.inOut'}, t);
+
+// ---------- 장면 틀
+function scene(t0, t1, o){ o = o || {};
+  const s = E('div', 'sc' + (o.dark ? ' dark' : ''), stage);
+  tl.set(s, {opacity:0}, 0);
+  tl.fromTo(s, {opacity:0, x:o.fromX == null ? 140 : o.fromX}, {opacity:1, x:0, duration:.3, ease:'power3.out', immediateRender:false}, t0 > 0 ? t0 - .1 : 0);
+  if(t1 < D) tl.to(s, {opacity:0, x:-140, duration:.2, ease:'power2.in'}, t1 - .24);
+  if(t0 > 0) sfx(t0, 'swipe');
+  M.pushIn(tl, t0, {el:s, dur:t1 - t0, scale:1.03});
+  return s; }
+// 자막: [낱말] 하나만 색. 밑줄 _ 은 띄어쓰기.
+function cap(sc, t, lines, o){ o = o || {};
+  const c = E('div', 'cap' + (o.cls ? ' ' + o.cls : ''), sc); let i = 0;
+  lines.forEach((L, li) => { const l = E('div', 'l', c);
+    L.split(' ').forEach(w => { const m = w.match(/^(.*)\[(.+?)\](.*)$/);
+      const sp = E('span', '', l, m ? `${m[1]}<em class="k" style="font-style:normal">${m[2].replace(/_/g,' ')}</em>${m[3]}` : w);
+      const at = o.lineAt ? o.lineAt[li] + (i++)*0 : t + (i++)*0.09;
+      tl.fromTo(sp, {opacity:0, y:46, filter:'blur(8px)'}, {opacity:1, y:0, filter:'blur(0px)', duration:.26, ease:'power3.out'}, at); }); });
+  return c; }
+function chap(t, n, txt){
+  tl.to('#chap', {opacity:1, duration:.2}, t);
+  tl.fromTo('#chap', {scale:1.25}, {scale:1, duration:.35, ease:'back.out(3)', immediateRender:false}, t);
+  tl.set('#chapn', {textContent:n}, t); tl.set('#chapt', {textContent:txt}, t); sfx(t + .05, 'pop'); }
+function pop(el, t, o){ o = o || {}; tl.fromTo(el, {opacity:0, scale:o.s || .6, y:o.y || 30}, {opacity:1, scale:1, y:0, duration:.35, ease:'back.out(2)'}, t); }
+function pillAt(sc, t, txt, x, y, cls){ const p = E('div', 'pill ' + (cls || ''), sc, txt, {left:x + 'px', top:y + 'px'}); pop(p, t); return p; }
+function pillC(sc, t, txt, y, cls){ const p = E('div', 'pill ' + (cls || ''), sc, txt, {left:'540px', top:y + 'px'}); gsap.set(p, {xPercent:-50}); pop(p, t); sfx(t, 'pop'); return p; }
+
+// ===== S1 훅 0 - 3.6
+{ const s = scene(0, 3.6, {fromX:0});
+  const c = cap(s, 0, ['앱스토어 심사,', '막힌 문제 40% 넘게가', '[2.1번] 한 조항이에요'], {cls:'big3', lineAt:[0.15, 0.85, 1.55]});
+  const card = M.uiCard(tl, 0.35, {parent:s, x:110, y:760, w:860, chrome:'app', title:'안 풀린 심사 문제', float:2.6,
+    html:`<div style="display:flex;align-items:flex-end;gap:18px"><div id="n1" style="font-size:170px;font-weight:900;letter-spacing:-6px;line-height:1;color:var(--u-red)">0%</div><div style="font-size:40px;font-weight:900;padding-bottom:22px">넘게가 한 조항</div></div>
+    <div class="barbox" style="margin-top:26px"><b id="b1" style="background:var(--u-red)"></b></div>
+    <div class="blab"><span class="ng">2.1 앱 완성도</span><span style="color:rgba(27,26,34,.45)">나머지 조항</span></div>`});
+  const n = {v:0};
+  tl.fromTo(n, {v:0}, {v:40, duration:1.1, ease:'power2.out', onUpdate:() => { $('#n1').textContent = Math.round(n.v) + '%' + (n.v > 39.5 ? '+' : ''); }}, 0.9);
+  tl.fromTo('#b1', {width:'0%'}, {width:'42%', duration:1.1, ease:'power2.out'}, 0.9);
+  M.frameBox(tl, 2.1, $('#n1'), {pad:14});
+  tl.set(S, {y:-1500}, 0).set(SH, {scale:.2, opacity:0}, 0);
+  tl.to(S, {y:0, duration:.42, ease:'power3.in'}, 0.05).to(SH, {scale:1, opacity:1, duration:.42, ease:'power3.in'}, 0.05);
+  squish(0.47); sfx(0.05, 'drop'); sfx(0.47, 'land'); sfx(0.9, 'riser'); sfx(2.05, 'stamp');
+  tl.to(S, {y:-50, duration:.14, yoyo:true, repeat:1}, 1.6); sfx(1.6, 'pop');
+}
+// ===== S2 심사 시간 3.6 - 6.4
+{ const s = scene(3.6, 6.4);
+  cap(s, 3.7, ['심사는 보통', '[이틀] 안에 끝나요']);
+  M.uiCard(tl, 3.8, {parent:s, x:110, y:640, w:860, chrome:'app', title:'심사 걸리는 시간', float:2.2,
+    html:`<div class="blab"><span>24시간 안</span><span class="ok">50% 이상</span></div><div class="barbox"><b id="b2a" style="background:var(--u-key)"></b></div>
+    <div class="blab" style="margin-top:34px"><span>48시간 안</span><span class="ok">90% 이상</span></div><div class="barbox"><b id="b2b" style="background:var(--u-key)"></b></div>`});
+  tl.fromTo('#b2a', {width:'0%'}, {width:'50%', duration:.7, ease:'power2.out'}, 4.4);
+  tl.fromTo('#b2b', {width:'0%'}, {width:'90%', duration:.9, ease:'power2.out'}, 4.9);
+  sfx(4.45, 'tick', 1); sfx(4.95, 'tick', 2);
+  pillC(s, 5.6, 'Apple이 밝힌 보통의 경우예요', 1150, 'w');
+  hop(4.0, 2, 46);
+}
+// ===== S3 거절되면 다시 6.4 - 9.2
+{ const s = scene(6.4, 9.2);
+  cap(s, 6.5, ['근데 한 번 걸리면', '고쳐서 [다시] 내야 해요']);
+  M.uiCard(tl, 6.6, {parent:s, x:110, y:660, w:860, chrome:'app', title:'제출 1 · 심사 결과', float:2.2,
+    html:`<div class="rw">버전 1.0 <span class="v ng">통과 못 함</span></div><div class="rw" style="background:transparent;padding:0 4px;color:rgba(27,26,34,.5)">고쳐서 다시 제출 →</div>`});
+  M.stamp(tl, 7.3, {parent:s, x:600, y:1060, text:'거절', color:'#E5483A', rot:-10});
+  sfx(7.3, 'stamp_big');
+  const re = pillC(s, 8.1, '↻ 버전 1.0 다시 제출', 1240, 'r');
+}
+// ===== S4 2.1 앱 완성도 9.2 - 12.0 (어두운 바탕)
+M.bgMode(tl, 9.2, {mode:'dark'});
+tl.to('#src', {color:'rgba(255,255,255,.45)', duration:.3}, 9.2);
+{ const s = scene(9.2, 12.0, {dark:true});
+  chap(9.3, '1/3', '2.1 완성도');
+  cap(s, 9.35, ['2.1번은', '앱이 [다_됐는지] 봐요']);
+  M.bigNum(tl, 9.6, {parent:s, text:'2.1', y:640, size:250, dark:true, label:'앱 완성도', roll:.9});
+  sfx(9.7, 'riser');
+  [['크래시', 120], ['임시 글', 410], ['빠진 정보', 700]].forEach(([t, x], k) => {
+    const p = E('div', 'pill w', s, t, {left:x + 'px', top:'1150px', fontSize:'42px'});
+    tl.fromTo(p, {opacity:0, x:200 - x, y:250, scale:.3}, {opacity:1, x:0, y:0, scale:1, duration:.5, ease:'back.out(1.8)'}, 10.6 + k*.18);
+    sfx(10.6 + k*.18, 'pop'); });
+  squish(10.55);
+}
+// ===== S5 기기 테스트 12.0 - 14.8 (밝은 바탕)
+M.bgMode(tl, 12.0, {mode:'light'}); tl.to('#src', {color:'rgba(27,26,34,.5)', duration:.3}, 12.0);
+{ const s = scene(12.0, 14.8);
+  cap(s, 12.1, ['최신 버전 기기에서', '[직접] 돌려 보세요']);
+  const ph = E('div', 'phone', s, `<div class="scr"><div class="ln" style="width:60%;background:var(--u-key)"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:50%"></div>
+    <div class="crash" id="crash">${XX('#fff').replace('ico','ico" style="width:90px;height:90px')}앱이<br>종료됐어요</div></div>`);
+  tl.fromTo(ph, {opacity:0, y:300, rotation:-6}, {opacity:1, y:0, rotation:-2, duration:.55, ease:'back.out(1.5)'}, 12.2);
+  tl.to('#crash', {opacity:1, duration:.08}, 13.0); tl.to(ph, {x:14, duration:.05, yoyo:true, repeat:7}, 13.0); sfx(13.0, 'alert');
+  pillC(s, 13.7, '버그는 다 잡고 내기', 1210, 'g');
+}
+// ===== S6 임시 글 14.8 - 17.6
+{ const s = scene(14.8, 17.6);
+  cap(s, 14.9, ['임시 글은', '내기 전에 [지워요]']);
+  const c = M.uiCard(tl, 15.0, {parent:s, x:110, y:640, w:860, chrome:'browser', url:'myapp.kr/about', float:2.2,
+    html:`<div class="rw"><span id="ph1">여기에 설명 입력</span></div><div class="rw"><span id="ph2">Lorem ipsum dolor</span></div><div class="rw"><span id="ph3">준비 중인 페이지</span></div>`});
+  ['#ph1', '#ph2', '#ph3'].forEach((id, k) => { M.pencil(tl, 15.6 + k*.45, $(id), {strike:true}); sfx(15.9 + k*.45, 'tick', k + 1); });
+  pillC(s, 16.9, '빈 웹사이트도 안 돼요', 1210, 'r');
+}
+// ===== S7 데모 계정 17.6 - 20.4
+{ const s = scene(17.6, 20.4);
+  cap(s, 17.7, ['로그인이 있으면', '[데모_계정]을 줘요']);
+  M.uiCard(tl, 17.8, {parent:s, x:110, y:640, w:860, chrome:'app', title:'App Review 정보', float:2.2,
+    html:`<div class="flab">아이디</div><div class="field"><span id="ty1"></span></div><div class="flab">비밀번호</div><div class="field"><span id="ty2"></span></div>`});
+  const typ = (id, txt, t, cps) => { const st = {n:0}; tl.fromTo(st, {n:0}, {n:txt.length, duration:txt.length / cps, ease:'none', onUpdate:() => { $(id).textContent = txt.slice(0, Math.round(st.n)); }}, t); };
+  typ('#ty1', 'demo@example.com', 18.4, 16); typ('#ty2', '••••••••', 19.5, 14);
+  [18.4, 18.7, 19.0, 19.5, 19.8].forEach(t => sfx(t, 'type'));
+  pillC(s, 19.9, 'App Store Connect에 적어 둬요', 1220, 'w');
+}
+// ===== S8 서버 켜 두기 20.4 - 23.2
+{ const s = scene(20.4, 23.2);
+  cap(s, 20.5, ['심사하는 동안', '서버는 [켜_둬요]']);
+  M.uiCard(tl, 20.6, {parent:s, x:110, y:660, w:860, chrome:'app', title:'백엔드 서버', float:2.2,
+    html:`<div class="row" style="padding:30px 10px 10px"><div class="tog" id="tog"><i id="knob"></i></div><div id="tg" style="font-size:64px;font-weight:900;color:rgba(27,26,34,.45)">꺼짐</div></div>
+    <div class="rw" id="st8" style="opacity:0"><span class="ok">●</span> 심사 중에도 접속돼요</div>`});
+  tl.to('#knob', {x:104, duration:.3, ease:'back.out(2)'}, 21.2).to('#tog', {backgroundColor:'#13A06A', duration:.2}, 21.2)
+    .set('#tg', {textContent:'켜짐', color:'#13A06A'}, 21.3);
+  sfx(21.2, 'check', 1); pop('#st8', 21.8); hop(21.3, 2, 44);
+}
+// ===== S9 인앱 결제 23.2 - 26.0
+{ const s = scene(23.2, 26.0);
+  cap(s, 23.3, ['인앱 결제 상품도', '심사자 [눈에_보이게]']);
+  M.uiCard(tl, 23.4, {parent:s, x:110, y:640, w:860, chrome:'app', title:'인앱 결제', float:2.2,
+    html:`<div class="rw" id="i9a">프리미엄 월간<span class="v ok">보여요</span></div><div class="rw" id="i9b">평생 이용권<span class="v ng">안 보여요</span></div>`});
+  pop('#i9a', 24.0); pop('#i9b', 24.4); sfx(24.0, 'check', 1); sfx(24.4, 'alert');
+  M.pencil(tl, 24.7, $('#i9b'), {});
+  pillC(s, 25.2, '안 보이면 심사 메모에 이유를', 1110, 'w');
+}
+// ===== S10 2.3 스크린샷 26.0 - 28.8 (어두운 바탕)
+M.bgMode(tl, 26.0, {mode:'dark'}); tl.to('#src', {color:'rgba(255,255,255,.45)', duration:.3}, 26.0);
+{ const s = scene(26.0, 28.8, {dark:true});
+  chap(26.1, '2/3', '2.3 정확한 정보');
+  cap(s, 26.15, ['스크린샷엔', '[실제로] 쓰는 화면을']);
+  M.fan(tl, 26.4, {parent:s, x:540, y:700, w:270, h:420, step:285, items:['로고만<br><span class="ng">✕</span>', '실제로 쓰는 화면<br><span class="ok">✓</span>', '로그인 화면<br><span class="ng">✕</span>'], pick:1, spread:10});
+  sfx(26.9, 'thud'); sfx(27.5, 'check', 1); squish(27.5);
+}
+// ===== S11 앱 이름 30자 28.8 - 31.6
+{ const s = scene(28.8, 31.6, {dark:true});
+  cap(s, 28.9, ['앱 이름은', '[30자]까지예요']);
+  M.bigNum(tl, 29.1, {parent:s, text:'30', y:640, size:260, dark:true, label:'앱 이름 글자 수', roll:1.0});
+  sfx(29.2, 'riser');
+  const a = pillAt(s, 30.3, '✕ 가격 넣기', 250, 1150, 'r'); const b = pillAt(s, 30.6, '✕ 남의 앱 이름', 530, 1150, 'r');
+  sfx(30.3, 'pop'); sfx(30.6, 'pop');
+}
+// ===== S12 심사 메모 31.6 - 34.4
+{ const s = scene(31.6, 34.4, {dark:true});
+  cap(s, 31.7, ['새 기능은 심사 메모에', '[구체적으로] 적어요']);
+  M.uiCard(tl, 31.8, {parent:s, x:110, y:640, w:860, dark:true, chrome:'app', title:'심사 메모 (예시)', float:2.2,
+    html:`<div class="rw"><span id="m12a">새 기능 추가했어요</span><span class="v ng" id="m12x" style="opacity:0">대충 쓰면 거절</span></div>
+    <div class="rw" style="font-size:38px"><span id="m12b"></span><span class="v ok" id="m12o" style="opacity:0">✓</span></div>`});
+  M.pencil(tl, 32.4, $('#m12a'), {strike:true}); pop('#m12x', 32.8); sfx(32.8, 'alert');
+  const txt = '설정 › 백업에서 자동 백업 켜기', st = {n:0};
+  tl.fromTo(st, {n:0}, {n:txt.length, duration:.9, ease:'none', onUpdate:() => { $('#m12b').textContent = txt.slice(0, Math.round(st.n)); }}, 33.2);
+  [33.2, 33.5, 33.8].forEach(t => sfx(t, 'type')); pop('#m12o', 34.0); sfx(34.0, 'check', 1);
+}
+// ===== S13 링크 34.4 - 37.2 (밝은 바탕)
+M.bgMode(tl, 34.4, {mode:'light'}); tl.to('#src', {color:'rgba(27,26,34,.5)', duration:.3}, 34.4);
+{ const s = scene(34.4, 37.2);
+  chap(34.5, '3/3', '링크·개인정보');
+  cap(s, 34.55, ['앱 속 링크는', '[전부] 열려야 해요']);
+  M.uiCard(tl, 34.7, {parent:s, x:110, y:640, w:860, chrome:'browser', url:'myapp.kr/help', float:2.2,
+    html:`<div style="height:380px;position:relative"><div id="e404" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div style="font-size:150px;font-weight:900;letter-spacing:-4px;color:var(--u-red);line-height:1"><span id="n404">404</span></div><div style="font-size:42px;font-weight:900">페이지를 찾을 수 없어요</div></div>
+    <div id="ok13" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0">${CHK().replace('ico','ico" style="width:120px;height:120px')}<div style="font-size:46px;font-weight:900">고객 지원 · 문의하기</div></div></div>`});
+  M.pencil(tl, 35.3, $('#n404'), {}); sfx(35.3, 'alert');
+  tl.to('#e404', {opacity:0, duration:.2}, 36.3).to('#ok13', {opacity:1, duration:.2}, 36.4); sfx(36.4, 'check', 1);
+}
+// ===== S14 필수 링크 2개 37.2 - 40.0
+{ const s = scene(37.2, 40.0);
+  cap(s, 37.3, ['고객 지원·개인정보', '링크 [두_개]는 필수']);
+  M.uiCard(tl, 37.4, {parent:s, x:110, y:640, w:860, chrome:'app', title:'모든 앱 공통', float:2.2,
+    html:`<div class="rw" id="l14a">${CHK()}<span>고객 지원 (연락처)</span></div><div class="rw" id="l14b">${CHK()}<span>개인정보처리방침</span></div>`});
+  pop('#l14a', 38.1); pop('#l14b', 38.6); sfx(38.1, 'check', 1); sfx(38.6, 'check', 2);
+  pillC(s, 39.1, '연락처는 늘 최신으로', 1110, 'g');
+}
+// ===== S15 앱 안 계정 삭제 40.0 - 42.8
+{ const s = scene(40.0, 42.8);
+  cap(s, 40.1, ['가입되는 앱이면', '탈퇴도 [앱_안에서]']);
+  M.uiCard(tl, 40.2, {parent:s, x:110, y:640, w:860, chrome:'app', title:'설정 › 계정', float:2.2,
+    html:`<div class="rw">프로필</div><div class="rw">알림</div><div class="rw ng"><span id="del15">계정 삭제</span></div>`});
+  M.mark(tl, 41.0, $('#del15'), {color:'rgba(229,72,58,.22)'});
+  const cur = E('div', '', s, `<svg class="px" viewBox="0 0 8 10" width="72" height="90"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1H4v1h1v1H4v1H3V9H2V8H1v1H0z" fill="#1B1A22"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1H3v1H2V7H1z" fill="#fff"/></svg>`, {position:'absolute', left:'760px', top:'1300px'});
+  tl.fromTo(cur, {opacity:0, x:200, y:200}, {opacity:1, x:-180, y:-200, duration:.6, ease:'power2.out'}, 41.2);
+  tl.to(cur, {scale:.85, duration:.08, yoyo:true, repeat:1}, 41.85); sfx(41.85, 'pop');
+}
+// ===== S16 비활성화만으론 안 돼요 42.8 - 45.6
+{ const s = scene(42.8, 45.6);
+  cap(s, 42.9, ['비활성화만으론', '[안_돼요]']);
+  const a = E('div', 'optc', s, '', {left:'100px', filter:'grayscale(1)'});
+  a.innerHTML = `<svg class="px" viewBox="0 0 8 8" width="120" height="120"><rect x="1" y="1" width="6" height="6" fill="#C9C1B2"/><rect x="2" y="3" width="1" height="1" fill="#1B1A22"/><rect x="5" y="3" width="1" height="1" fill="#1B1A22"/><rect x="3" y="5" width="2" height="1" fill="#1B1A22"/></svg>잠시 쉬기<br><span style="font-size:38px;color:rgba(27,26,34,.5)">비활성화</span>`;
+  const b = E('div', 'optc', s, `${CHK().replace('ico','ico" style="width:120px;height:120px')}계정·데이터<br>전부 삭제`, {left:'560px', border:'5px solid #13A06A'});
+  pop(a, 43.1); pop(b, 43.3);
+  M.stamp(tl, 43.9, {parent:s, x:140, y:1000, text:'부족', color:'#E5483A', rot:-12}); sfx(43.9, 'stamp');
+  sfx(44.3, 'check', 1);
+  pillC(s, 44.6, '전화·메일로만 받기도 안 돼요', 1120, 'r');
+}
+// ===== S17 거절 사유 45.6 - 48.4 (어두운 바탕)
+M.bgMode(tl, 45.6, {mode:'dark'}); tl.to('#src', {color:'rgba(255,255,255,.45)', duration:.3}, 45.6);
+tl.to('#chap', {opacity:0, duration:.2}, 45.6);
+{ const s = scene(45.6, 48.4, {dark:true});
+  cap(s, 45.7, ['거절되면', '[이유]부터 확인해요']);
+  M.uiCard(tl, 45.8, {parent:s, x:110, y:640, w:860, dark:true, chrome:'app', title:'App Store Connect · 심사', float:2.2,
+    html:`<div class="bub" id="b17a" style="background:rgba(255,255,255,.08)">Guideline <span id="g17">2.1</span> - Performance</div>
+    <div style="font-size:36px;font-weight:800;color:rgba(255,255,255,.55);margin:14px 6px 22px" id="b17c">걸린 조항 번호가 같이 나와요</div>
+    <div style="text-align:right"><div class="bub" id="b17b" style="background:#13A06A;color:#fff">답장으로 물어볼 수 있어요</div></div>`});
+  pop('#b17a', 46.4); sfx(46.4, 'pop'); M.frameBox(tl, 46.8, $('#g17'), {pad:8}); pop('#b17c', 47.0);
+  pop('#b17b', 47.6); sfx(47.6, 'pop');
+}
+// ===== S18 이의 제기 한 번 48.4 - 51.2
+{ const s = scene(48.4, 51.2, {dark:true});
+  cap(s, 48.5, ['이의 제기는', '제출 한 건에 [한_번]']);
+  M.bigNum(tl, 48.7, {parent:s, text:'1', y:640, size:300, dark:true, label:'App Review Board', roll:.8});
+  sfx(48.8, 'tick', 1);
+  M.stamp(tl, 49.9, {parent:s, x:720, y:800, text:'1회', color:'#43E39F', rot:-8}); sfx(49.9, 'stamp_big');
+  pillC(s, 50.4, '어디가 맞는지 근거를 적어요', 1180, 'w');
+}
+// ===== S19 정리 체크리스트 51.2 - 54.0 (밝은 바탕)
+M.bgMode(tl, 51.2, {mode:'light'}); tl.to('#src', {color:'rgba(27,26,34,.5)', duration:.3}, 51.2);
+{ const s = scene(51.2, 54.0);
+  cap(s, 51.3, ['막힌 문제 [40%],', '이 네 줄로 점검해요']);
+  const box = E('div', '', s, '', {position:'absolute', left:'110px', right:'110px', top:'640px'});
+  ['최신 기기 테스트 · 임시 글 삭제', '데모 계정 · 서버 켜 두기', '실제로 쓰는 화면 스크린샷', '링크 2개 · 앱 안에서 탈퇴'].forEach((t, k) => {
+    const r = E('div', 'chkr', box, `<div class="bx">${CHK().replace('px ico','px')}</div><span>${t}</span>`);
+    tl.fromTo(r, {opacity:0, x:-120}, {opacity:1, x:0, duration:.3, ease:'power3.out'}, 51.5 + k*.22);
+    tl.fromTo(r.querySelector('svg'), {opacity:0, scale:2}, {opacity:1, scale:1, duration:.2, ease:'power4.in'}, 52.2 + k*.25);
+    sfx(52.2 + k*.25, 'check', k + 1); });
+  tl.to('#cam', {scale:1.06, duration:.8, ease:'power2.in'}, 53.1).to('#cam', {scale:1, duration:.01}, 53.99);
+}
+// ===== S20 저장 54.0 - 56.8
+{ const s = scene(54.0, 56.8);
+  cap(s, 54.1, ['[저장]해 두고', '심사 내기 전에 보세요']);
+  const sv = E('div', '', s, `<svg class="px" viewBox="0 0 10 12" width="300" height="360"><path id="bk" d="M1 0h8v12L5 9 1 12z" fill="#fff" stroke="#1B1A22" stroke-width=".7"/></svg>`, {position:'absolute', left:'390px', top:'660px'});
+  pop(sv, 54.3, {s:.4});
+  tl.to('#bk', {fill:'#13A06A', duration:.15}, 55.0); tl.fromTo(sv, {scale:1}, {scale:.88, duration:.08, yoyo:true, repeat:1, immediateRender:false}, 55.0);
+  sfx(55.0, 'stamp'); M.frameBox(tl, 55.2, sv, {pad:20});
+  tl.to([S, SH], {x:350, duration:.45, ease:'power2.inOut'}, 54.3); hop(54.8, 3, 70, .45);
+  sfx(56.0, 'chime');
+}
+window.__EV = EV;
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+tl.seek(0);
+})();
+</script>
+</body>
+</html>
