@@ -139,6 +139,13 @@
 - **멈춘 장면 없음**: 빛 고리, 카드 흔들림, 숫자 굴림처럼 모든 장면에서 무언가 계속 조금씩 움직인다.
 - 이 영상의 "댓글로 키워드 남기면 DM" 마무리는 아직 쓰지 않는다(부탁은 저장 하나). 매니챗 자동 답장을 정하면 채널 주인이 결정한다.
 
+### 레퍼런스에서 가져온 것 7 (2026-12-06 채널 주인이 보낸 prompt_what ECC 캐러셀, "릴스 및 카드뉴스용 레퍼런스")
+장별 기록은 `references/2026-12-06-prompt-what-ecc-carousel.md`.
+- **화면 속 작은 화면**: 설명하는 장면마다 터미널에 명령이 타이핑되거나 숫자 카운터가 차오르는 작은 창을 둔다(`typeIn`, `bigNum`, `uiCard` 를 쓴다).
+- **실제 출처 화면을 증거 장면으로**: 공식 저장소·공식 글 화면을 한 장면 보여 주고 저장소 이름에 형광펜(`mark`)을 긋는다.
+- **"설명용 화면" 같은 작은 라벨**로 지금 보이는 게 예시라는 걸 밝힌다.
+- 슬라임 소품(안전모·안경 등)과 댓글 키워드 DM 마무리는 채널 주인이 정하기 전까지 쓰지 않는다.
+
 ### 모션 부품 (2026-11-26, motions/)
 레퍼런스 5에서 모은 움직임을 우리가 바로 쓸 수 있게 만든 함수 모음이다. `python3 kit.py` 가 `motions.js`·`motions.css` 를 project/ 에 같이 넣는다. 쓰는 법: index.html 에 `<link rel="stylesheet" href="motions.css">`, gsap 다음에 `<script src="motions.js"></script>`, 그리고 타임라인에 `M.이름(tl, 시작초, {옵션})`. 색은 `:root` 의 `--m-accent`·`--m-hi` 등을 그날 팔레트로 덮어쓴다. 시연 영상: `motions/demo.mp4`, 시연 코드: `motions/demo.html`(`python3 kit.py --motions`).
 - `capGrow` 자막 칩이 낱말 단위로 자람 · `tagCount` 매달린 태그 카운트업 · `priceToZero` 가격→취소선→0원 도장 · `stamp` 도장 쾅+화면 흔들림
