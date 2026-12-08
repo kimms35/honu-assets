@@ -31,6 +31,11 @@ shutil.copy(os.path.join(HERE, "..", "reel-hf", "hyperframes.json"), PROJ)
 
 for m in M.MOODS:
     M.slime_sprite(False, m).resize((256, 224), Image.NEAREST).save(os.path.join(PROJ, "slime", m + ".png"))
+# 슬라임 소품 10개(2026-12-08): project/props/<소품>.png
+os.makedirs(os.path.join(PROJ, "props"), exist_ok=True)
+for f in os.listdir(os.path.join(HERE, "..", "props")):
+    if f.endswith(".png"):
+        shutil.copy(os.path.join(HERE, "..", "props", f), os.path.join(PROJ, "props", f))
 
 for f in ("motions.js", "motions.css"):
     shutil.copy(os.path.join(HERE, "motions", f), os.path.join(PROJ, f))
