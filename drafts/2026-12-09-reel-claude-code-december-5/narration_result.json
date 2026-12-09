@@ -1,0 +1,144 @@
+{
+ "engine": "typecast",
+ "voice_id": "tc_68257f68bc6e3c161ab5078d",
+ "voice": "필재",
+ "tempo": 1.1,
+ "duration": 51.6,
+ "lines": [
+  {
+   "i": 0,
+   "start": 0.12,
+   "len": 2.65,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 1,
+   "start": 3.48,
+   "len": 2.17,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 2,
+   "start": 6.28,
+   "len": 2.24,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 3,
+   "start": 8.88,
+   "len": 2.68,
+   "speedup": 1.24,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 4,
+   "start": 11.68,
+   "len": 2.48,
+   "speedup": 1.07,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 5,
+   "start": 14.28,
+   "len": 2.68,
+   "speedup": 1.3,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 6,
+   "start": 17.08,
+   "len": 2.47,
+   "speedup": 1.28,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 7,
+   "start": 19.68,
+   "len": 2.7,
+   "speedup": 1.3,
+   "overflow_sec": 0.18
+  },
+  {
+   "i": 8,
+   "start": 22.5,
+   "len": 2.47,
+   "speedup": 1.3,
+   "overflow_sec": 0.17
+  },
+  {
+   "i": 9,
+   "start": 25.09,
+   "len": 1.98,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 10,
+   "start": 27.48,
+   "len": 2.46,
+   "speedup": 1.2,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 11,
+   "start": 30.08,
+   "len": 2.07,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 12,
+   "start": 32.68,
+   "len": 1.3,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 13,
+   "start": 35.28,
+   "len": 2.47,
+   "speedup": 1.21,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 14,
+   "start": 37.88,
+   "len": 2.01,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 15,
+   "start": 40.48,
+   "len": 2.63,
+   "speedup": 1.3,
+   "overflow_sec": 0.11
+  },
+  {
+   "i": 16,
+   "start": 43.23,
+   "len": 2.33,
+   "speedup": 1.09,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 17,
+   "start": 45.68,
+   "len": 2.43,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 18,
+   "start": 48.68,
+   "len": 1.81,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  }
+ ],
+ "max_overflow_sec": 0.18,
+ "chars": 449
+}
