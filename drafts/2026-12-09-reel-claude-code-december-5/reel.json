@@ -1,0 +1,96 @@
+{
+ "slug": "claude-code-december-5",
+ "source": [
+  "Claude Code 변경 기록(code.claude.com/docs/en/changelog, 2.1.334~2.1.340), Claude Code 전체 화면 문서(code.claude.com/docs/ko/fullscreen), Claude 변경 기록 CLI(claude.com/changelog?surface=cli, ultrathink 2026-10-26)",
+  "2026-12-09 확인"
+ ],
+ "hook": {
+  "lines": [
+   "경로 클릭 한 번에",
+   "파일이 채팅 옆에",
+   "12월 새 기능 5개"
+  ]
+ },
+ "scenes": [
+  [
+   0,
+   "훅: 경로 클릭 한 번에 / 파일이 채팅 옆에 / 12월 새 기능 5개 (터미널에서 경로 클릭 → 옆 창에 파일)"
+  ],
+  [
+   3.4,
+   "1/5 경로를 클릭하면 파일이 옆에 떠요 (옆 창 테두리)"
+  ],
+  [
+   6.2,
+   "먼저 전체 화면부터 켜 두세요 (/tui fullscreen 타이핑, 깜빡임 줄고 입력창은 맨 아래)"
+  ],
+  [
+   8.8,
+   "조건은 세 가지: git 저장소 안에서, 터미널 가로 110칸 이상, VS Code 터미널은 안 돼요, Claude Code 2.1.335 이상"
+  ],
+  [
+   11.6,
+   "되돌릴 땐 /tui default (스위치 꺼짐)"
+  ],
+  [
+   14.2,
+   "2/5 보기에 없는 답도 바로 쳐요 (질문 보기 2번에 직접 입력)"
+  ],
+  [
+   17.0,
+   "Esc 누르면 쓰던 글은 입력창으로"
+  ],
+  [
+   19.6,
+   "3/5 명령 뒤 옵션도 Tab으로 채워요 (/effort h → high)"
+  ],
+  [
+   22.2,
+   "명령 6개에서 돼요 (/model /effort /mcp /advisor /tui /color)"
+  ],
+  [
+   24.8,
+   "4/5 /help 목록도 검색돼요 (plug 검색)"
+  ],
+  [
+   27.4,
+   "5/5 플러그인 깔면 바로 적용돼요 (/reload-plugins 안 해도 돼요)"
+  ],
+  [
+   30.0,
+   "git 주소만 넣어도 설치돼요 (/plugin install owner/repo)"
+  ],
+  [
+   32.6,
+   "덤: 근데 덤이 하나 있어요 (ultrathink)"
+  ],
+  [
+   35.2,
+   "ultrathink 한 단어면 그 한 번만 xhigh로 (게이지)"
+  ],
+  [
+   37.8,
+   "다음 질문부터는 설정 그대로"
+  ],
+  [
+   40.4,
+   "accept edits 모드도 mv는 매번 물어요 (12월 8일 2.1.340부터)"
+  ],
+  [
+   43.0,
+   "Remote Control도 켜기 전에 물어요"
+  ],
+  [
+   45.6,
+   "정리: 경로 클릭부터 써 보세요 (체크 5개)"
+  ],
+  [
+   48.6,
+   "저장해 두고 하나씩 써 보세요 (저장 버튼)"
+  ]
+ ],
+ "music": {
+  "mood": "bright",
+  "seed": "claude-code-december-5"
+ }
+}
