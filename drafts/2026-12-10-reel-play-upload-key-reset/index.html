@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--ink:#EAF6F0;--dim:rgba(234,246,240,.6);--gold:#F4C34A;--mint:#4FD1A5;--coral:#FF6A55;--card:#183530;--line:#2B5148;--night:#07110F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#0F241F;font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.bg{position:absolute;inset:-60px;background:radial-gradient(60% 30% at 50% 62%,rgba(79,209,165,.16),transparent 70%),linear-gradient(#12302A,#0F241F 55%,#0B1C18)}
+.bgn{position:absolute;inset:-60px;background:radial-gradient(48% 26% at 50% 50%,rgba(244,195,74,.12),transparent 70%),var(--night);opacity:0}
+.dots{position:absolute;inset:-60px;opacity:.55;background-image:radial-gradient(rgba(234,246,240,.07) 3px,transparent 3.5px);background-size:54px 54px}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.src{position:absolute;right:64px;top:146px;text-align:right;font-size:26px;font-weight:700;color:rgba(234,246,240,.55);line-height:1.3}
+.sc{position:absolute;inset:0;opacity:0}
+.cap{position:absolute;left:60px;right:60px;top:250px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14;font-size:92px}
+.cap .l{display:block;overflow:hidden;padding:6px 0}
+.cap .l>span{display:inline-block}
+.cap em{font-style:normal;color:var(--gold)}
+.cap.hook{top:230px;font-size:104px}
+.cap.hook .l:last-child{font-size:116px}
+.card{position:absolute;background:var(--card);border:5px solid var(--line);border-radius:36px}
+.lbl{font-weight:900;font-size:46px;letter-spacing:-1.5px}
+.chip{position:absolute;padding:12px 26px;border-radius:16px;font-size:38px;font-weight:900;background:#234840;color:var(--gold);white-space:nowrap}
+.key{position:absolute;image-rendering:pixelated}
+.key svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+.stamp{position:absolute;font-weight:900;font-size:64px;padding:12px 30px;border:8px solid;border-radius:20px;white-space:nowrap;background:rgba(7,17,15,.6);letter-spacing:-1px}
+/* steps rail */
+.rail{position:absolute;left:100px;width:880px;top:660px;display:flex;gap:20px;opacity:0}
+.rail .c{flex:1;height:110px;border-radius:24px;background:#132B26;border:4px solid #24463E;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:rgba(234,246,240,.35)}
+.rail .c.on{background:var(--gold);border-color:var(--gold);color:#132B26}
+.rail .c.done{background:#1E5A48;border-color:var(--mint);color:var(--mint)}
+.win{position:absolute;left:110px;width:860px;top:830px;height:390px;border-radius:30px;background:#E9F3EE;color:#12302A;overflow:hidden;opacity:0}
+.win .hd{height:70px;background:#CFE3DA;display:flex;align-items:center;padding:0 28px;gap:12px}
+.win .hd i{width:20px;height:20px;border-radius:50%;background:#9DB9AE}
+.win .hd b{margin-left:14px;font-size:34px;font-weight:800;color:#3C5E54}
+.win .bd{padding:34px 40px;position:relative;height:320px}
+.term{background:#0B1715;color:#BFF3DD}
+.term .hd{background:#16302A}.term .hd b{color:#8FBFAE}
+.mono{font-family:P;font-weight:700;font-size:38px;letter-spacing:0}
+.btn{display:inline-block;padding:20px 34px;border-radius:18px;background:#12302A;color:#fff;font-size:42px;font-weight:900}
+.cursor{position:absolute;left:0;top:0;width:64px;height:64px;opacity:0}
+.cursor svg{width:100%;height:100%;shape-rendering:crispEdges}
+/* slime */
+.floor{position:absolute;left:140px;right:140px;top:1506px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(234,246,240,.2),transparent)}
+#slimeBox{position:absolute;left:428px;top:1300px;width:224px;height:196px;transform-origin:50% 100%}
+#slimeBox img.m{position:absolute;inset:0;width:224px;height:196px;image-rendering:pixelated;opacity:0}
+#slimeBox img.m.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+#shadow{position:absolute;left:450px;top:1490px;width:180px;height:24px;border-radius:50%;background:rgba(0,0,0,.45)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="51.6" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="bgn" id="bgn"></div><div class="dots"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src">Play Console 고객센터 · Android Developers<br>2026-12-10 확인</div>
+ <div id="bigfive" style="position:absolute;left:0;right:0;top:600px;text-align:center;font-size:760px;font-weight:900;color:rgba(244,195,74,.07);line-height:1;opacity:0">5</div>
+
+ <!-- S1 hook -->
+ <div class="sc" id="s1">
+  <div class="key" id="k1" style="left:330px;top:730px;width:420px;height:175px"></div>
+  <div class="chip" id="q1" style="left:760px;top:700px;font-size:90px;background:none;color:var(--coral);padding:0">?</div>
+  <div class="rail" id="mini" style="top:960px;left:190px;width:700px;gap:16px;opacity:1">
+   <div class="c" style="height:96px;font-size:48px">1</div><div class="c" style="height:96px;font-size:48px">2</div><div class="c" style="height:96px;font-size:48px">3</div><div class="c" style="height:96px;font-size:48px">4</div><div class="c" style="height:96px;font-size:48px">5</div>
+  </div>
+ </div>
+
+ <!-- S2 two keys -->
+ <div class="sc" id="s2">
+  <div class="card" id="c2a" style="left:80px;top:700px;width:440px;height:470px">
+   <div class="key" style="left:60px;top:90px;width:310px;height:130px" data-key="gold"></div>
+   <div class="lbl" style="position:absolute;left:0;right:0;top:270px;text-align:center;color:var(--gold)">앱 서명 키</div>
+   <div style="position:absolute;left:0;right:0;top:345px;text-align:center;font-size:36px;font-weight:700;color:var(--dim)">깔리는 앱에 찍혀요</div>
+  </div>
+  <div class="card" id="c2b" style="left:560px;top:700px;width:440px;height:470px">
+   <div class="key" style="left:60px;top:90px;width:310px;height:130px" data-key="silver"></div>
+   <div class="lbl" style="position:absolute;left:0;right:0;top:270px;text-align:center">업로드 키</div>
+   <div style="position:absolute;left:0;right:0;top:345px;text-align:center;font-size:36px;font-weight:700;color:var(--dim)">올릴 때 쓰는 키</div>
+  </div>
+ </div>
+
+ <!-- S3 vault -->
+ <div class="sc" id="s3">
+  <div id="vault" style="position:absolute;left:270px;top:690px;width:540px;height:440px;border-radius:40px;background:#0A1916;border:8px solid #3A6A5E">
+   <div class="key" id="k3in" style="left:115px;top:150px;width:290px;height:120px" data-key="gold"></div>
+   <div id="door" style="position:absolute;inset:-8px;border-radius:40px;background:#25504A;border:8px solid #5F9C8C;transform-origin:0 50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+    <div style="width:150px;height:150px;border-radius:50%;border:14px solid var(--gold);position:relative" id="dial"><i style="position:absolute;left:50%;top:-4px;width:14px;height:50px;margin-left:-7px;background:var(--gold)"></i></div>
+    <div style="font-size:44px;font-weight:900;color:var(--ink)">Google Play</div>
+   </div>
+  </div>
+  <div class="key" id="k3" style="left:-420px;top:820px;width:290px;height:120px" data-key="gold"></div>
+  <div class="chip" id="ch3" style="left:50%;top:1170px;transform:translateX(-50%)">구글이 만든 RSA 4096비트</div>
+ </div>
+
+ <!-- S4 upload key in hand -->
+ <div class="sc" id="s4">
+  <div class="card" id="c4" style="left:80px;top:690px;width:560px;height:400px;padding:44px 40px">
+   <div style="font-size:40px;font-weight:800;color:var(--dim)">앱 번들 올리기 전</div>
+   <div class="lbl" style="margin-top:18px;font-size:56px"><span style="color:var(--gold)">업로드 키</span>로</div>
+   <div class="lbl" style="font-size:56px">서명해요</div>
+   <svg viewBox="0 0 8 8" style="position:absolute;right:40px;bottom:40px;width:110px;height:110px;shape-rendering:crispEdges"><rect x="3" y="2" width="2" height="5" fill="#4FD1A5"/><rect x="2" y="3" width="4" height="1" fill="#4FD1A5"/><rect x="1" y="4" width="1" height="1" fill="#4FD1A5"/><rect x="6" y="4" width="1" height="1" fill="#4FD1A5"/><rect x="1" y="0" width="6" height="1" fill="#4FD1A5"/></svg>
+  </div>
+  <div class="chip" id="ch4" style="left:80px;top:1130px">RSA 2048비트 이상</div>
+  <div class="key" id="k4" style="left:700px;top:700px;width:260px;height:108px" data-key="silver"></div>
+ </div>
+
+ <!-- S5 padlock -->
+ <div class="sc" id="s5">
+  <svg id="lock" viewBox="0 0 12 14" style="position:absolute;left:400px;top:690px;width:280px;height:327px;shape-rendering:crispEdges;overflow:visible">
+   <g id="shackle"><rect x="3" y="0" width="6" height="1" fill="#C9D6D2"/><rect x="2" y="1" width="1" height="5" fill="#C9D6D2"/><rect x="9" y="1" width="1" height="5" fill="#C9D6D2"/></g>
+   <rect x="1" y="6" width="10" height="8" fill="#F4C34A"/><rect x="1" y="13" width="10" height="1" fill="#B88A1E"/><rect x="5" y="8" width="2" height="2" fill="#12302A"/><rect x="5.5" y="10" width="1" height="2" fill="#12302A"/>
+  </svg>
+  <div id="ok5" style="position:absolute;left:690px;top:700px;width:130px;height:130px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;opacity:0">
+   <svg viewBox="0 0 8 8" style="width:80px;height:80px;shape-rendering:crispEdges"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0F241F"/></svg></div>
+  <div class="chip" id="ch5" style="left:50%;top:1100px;transform:translateX(-50%);color:var(--ink)">서명 키는 그대로예요</div>
+ </div>
+
+ <!-- steps (S6 - S11) -->
+ <div class="rail" id="rail"><div class="c">1</div><div class="c">2</div><div class="c">3</div><div class="c">4</div><div class="c">5</div></div>
+
+ <div class="sc" id="s6"></div>
+
+ <div class="sc" id="s7">
+  <div class="win" id="w7"><div class="hd"><i></i><i></i><i></i><b>Android Studio</b></div>
+   <div class="bd">
+    <div class="key" id="k7" style="left:40px;top:40px;width:300px;height:125px" data-key="silver"></div>
+    <div style="position:absolute;left:380px;top:56px;font-size:44px;font-weight:900">새 업로드 키</div>
+    <div class="mono" id="f7" style="position:absolute;left:40px;top:205px;padding:14px 22px;border-radius:14px;background:#D3E6DD">upload-keystore.jks</div>
+   </div></div>
+ </div>
+
+ <div class="sc" id="s8">
+  <div class="win term" id="w8"><div class="hd"><i></i><i></i><i></i><b>터미널</b></div>
+   <div class="bd mono" style="line-height:1.45;padding-top:28px">
+    <div><span id="t8a"></span></div><div><span id="t8b"></span></div><div><span id="t8c"></span></div><div style="color:var(--gold)"><span id="t8d"></span></div>
+   </div></div>
+ </div>
+
+ <div class="sc" id="s9">
+  <div class="win" id="w9"><div class="hd"><i></i><i></i><i></i><b>Play Console</b></div>
+   <div class="bd">
+    <div style="font-size:46px;font-weight:900;display:flex;gap:18px;align-items:center"><span>출시</span><span style="color:#8AA79C">›</span><span>설정</span><span style="color:#8AA79C">›</span><span id="b9" style="padding:6px 16px;border-radius:12px">앱 서명</span></div>
+    <div id="p9" style="margin-top:50px;font-size:64px;font-weight:900;letter-spacing:-2px">앱 서명</div>
+    <div id="p9b" style="font-size:36px;font-weight:700;color:#4E6E64;margin-top:8px">업로드 키 인증서 칸이 여기 있어요</div>
+   </div></div>
+  <div class="cursor" id="cur9"></div>
+ </div>
+
+ <div class="sc" id="s10">
+  <div class="win" id="w10"><div class="hd"><i></i><i></i><i></i><b>Play Console › 앱 서명</b></div>
+   <div class="bd">
+    <div style="font-size:46px;font-weight:900">업로드 키 인증서</div>
+    <div style="font-size:36px;font-weight:700;color:#4E6E64;margin-top:8px">키를 잃었거나 유출됐다면</div>
+    <div class="btn" id="bt10" style="margin-top:40px">업로드 키 재설정 요청</div>
+   </div></div>
+  <div class="cursor" id="cur10"></div>
+ </div>
+
+ <div class="sc" id="s11">
+  <div class="win" id="w11"><div class="hd"><i></i><i></i><i></i><b>업로드 키 재설정 요청</b></div>
+   <div class="bd" style="padding-top:26px">
+    <div style="font-size:36px;font-weight:800;color:#4E6E64">이유</div>
+    <div style="margin-top:8px;height:72px;border-radius:14px;border:3px solid #9DB9AE;padding:10px 20px;font-size:40px;font-weight:800"><span id="t11"></span></div>
+    <div id="f11" class="mono" style="margin-top:22px;display:inline-block;padding:12px 22px;border-radius:14px;background:#12302A;color:var(--gold)">upload_certificate.pem</div>
+    <div class="btn" id="bt11" style="position:absolute;right:40px;bottom:46px;background:var(--mint);color:#0F241F">요청</div>
+   </div></div>
+  <div class="cursor" id="cur11"></div>
+ </div>
+
+ <!-- S12/S13 self-managed -->
+ <div class="sc" id="s12">
+  <div class="card" id="c12a" style="left:80px;top:690px;width:440px;height:460px">
+   <div class="key" style="left:75px;top:80px;width:290px;height:120px" data-key="gold"></div>
+   <div class="lbl" style="position:absolute;left:0;right:0;top:250px;text-align:center">구글이 보관</div>
+   <div style="position:absolute;left:0;right:0;top:325px;text-align:center;font-size:36px;font-weight:700;color:var(--mint)">Play 앱 서명</div>
+  </div>
+  <div class="card" id="c12b" style="left:560px;top:690px;width:440px;height:460px;border-color:var(--gold)">
+   <div class="key" id="k12" style="left:75px;top:80px;width:290px;height:120px" data-key="gold"></div>
+   <div class="lbl" style="position:absolute;left:0;right:0;top:250px;text-align:center">내가 보관</div>
+   <div style="position:absolute;left:0;right:0;top:325px;text-align:center;font-size:36px;font-weight:700;color:var(--gold)">직접 관리</div>
+   <div id="q12" style="position:absolute;right:30px;top:20px;font-size:90px;font-weight:900;color:var(--gold);opacity:0">?</div>
+  </div>
+ </div>
+ <div class="sc" id="s13">
+  <div class="card" id="c13" style="left:300px;top:690px;width:480px;height:400px;border-color:var(--coral)">
+   <div class="key" id="k13a" style="left:95px;top:70px;width:290px;height:120px;clip-path:inset(0 52% 0 0)" data-key="gold"></div>
+   <div class="key" id="k13b" style="left:95px;top:70px;width:290px;height:120px;clip-path:inset(0 0 0 48%)" data-key="gold"></div>
+   <div class="lbl" style="position:absolute;left:0;right:0;top:250px;text-align:center;font-size:42px">직접 관리한 서명 키</div>
+  </div>
+  <div class="stamp" id="st13" style="left:250px;top:1000px;color:var(--coral);border-color:var(--coral);opacity:0">재설정 불가</div>
+  <div class="chip" id="ch13" style="left:50%;top:1150px;transform:translateX(-50%);color:var(--coral)">앱 업데이트를 못 해요</div>
+ </div>
+
+ <!-- S14 calendar -->
+ <div class="sc" id="s14">
+  <div class="card" id="cal" style="left:330px;top:680px;width:420px;height:440px;overflow:hidden;background:#E9F3EE;border-color:#E9F3EE">
+   <div style="height:110px;background:var(--coral);color:#fff;font-size:56px;font-weight:900;display:flex;align-items:center;justify-content:center">2021년</div>
+   <div id="mon" style="text-align:center;font-size:190px;font-weight:900;color:#12302A;letter-spacing:-6px;line-height:300px">1월</div>
+  </div>
+  <div class="stamp" id="st14" style="left:690px;top:1010px;color:var(--mint);border-color:var(--mint);opacity:0">이후 필수</div>
+ </div>
+
+ <!-- S15 25 years -->
+ <div class="sc" id="s15">
+  <div id="n15" style="position:absolute;left:0;right:0;top:640px;text-align:center;font-weight:900;color:var(--gold);line-height:1">
+   <span id="num15" style="font-size:330px;letter-spacing:-12px">0</span><span style="font-size:110px;letter-spacing:-4px">년+</span></div>
+  <div id="l15" class="chip" style="left:50%;top:1040px;transform:translateX(-50%);color:var(--ink)">키 유효 기간 · 공식 권장</div>
+  <div id="bar15" style="position:absolute;left:150px;right:150px;top:1160px;height:30px;border-radius:15px;background:#183530;overflow:hidden"><b id="bb15" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--mint),var(--gold))"></b></div>
+ </div>
+
+ <!-- S16 safe place -->
+ <div class="sc" id="s16">
+  <div id="box16" style="position:absolute;left:250px;top:900px;width:580px;height:300px;border-radius:30px;background:#0A1916;border:8px solid #3A6A5E"></div>
+  <div id="lid16" style="position:absolute;left:236px;top:880px;width:608px;height:60px;border-radius:24px;background:#25504A;border:6px solid #5F9C8C;transform-origin:0 100%"></div>
+  <div id="f16" class="mono" style="position:absolute;left:300px;top:690px;padding:16px 26px;border-radius:16px;background:#E9F3EE;color:#12302A;font-size:40px">upload-keystore.jks</div>
+  <div id="pw16" style="position:absolute;left:330px;top:790px;padding:12px 26px;border-radius:16px;background:#183530;border:4px solid var(--gold);font-size:40px;font-weight:900;letter-spacing:6px;color:var(--gold)">비밀번호 ●●●●</div>
+  <div id="ok16" style="position:absolute;left:470px;top:990px;width:140px;height:140px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center;opacity:0">
+   <svg viewBox="0 0 8 8" style="width:86px;height:86px;shape-rendering:crispEdges"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0F241F"/></svg></div>
+ </div>
+
+ <!-- S17 recap -->
+ <div class="sc" id="s17">
+  <div id="rc" style="position:absolute;left:110px;width:860px;top:640px"></div>
+  <div id="save17" style="position:absolute;left:340px;top:1110px;width:400px;height:110px;border-radius:26px;background:#183530;border:5px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:22px;font-size:50px;font-weight:900">
+   <svg id="bm" viewBox="0 0 8 10" style="width:46px;height:58px;shape-rendering:crispEdges"><path d="M0 0h8v10l-4-3-4 3z" fill="none" stroke="#F4C34A" stroke-width="1.2"/></svg><span>저장</span></div>
+  <div class="cursor" id="cur17"></div>
+ </div>
+
+ <div class="floor"></div>
+ <div id="shadow"></div>
+ <div id="slimeBox">
+  <img class="m on" id="m_base" src="slime/base.png"><img class="m" id="m_surprise" src="slime/surprise.png"><img class="m" id="m_glint" src="slime/glint.png"><img class="m" id="m_excited" src="slime/excited.png"><img class="m" id="m_think" src="slime/think.png"><img class="m" id="m_wink" src="slime/wink.png"><img class="m" id="m_smile" src="slime/smile.png"><img class="m" id="m_doubt" src="slime/doubt.png"><img class="m" id="m_sad" src="slime/sad.png"><img class="m" id="m_serious" src="slime/serious.png"><img class="m" id="m_star" src="slime/star.png"><img class="m" id="m_proud" src="slime/proud.png">
+  <img class="prop" id="pr_laptop" src="props/laptop.png"><img class="prop" id="pr_clipboard" src="props/clipboard.png"><img class="prop" id="pr_hat" src="props/hat.png"><img class="prop" id="pr_sign" src="props/sign.png">
+ </div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// pixel key
+function keySVG(c,d){return `<svg viewBox="0 0 24 10"><rect x="1" y="1" width="6" height="2" fill="${c}"/><rect x="1" y="7" width="6" height="2" fill="${c}"/><rect x="0" y="2" width="2" height="6" fill="${c}"/><rect x="6" y="2" width="2" height="6" fill="${c}"/><rect x="1" y="8" width="6" height="1" fill="${d}"/><rect x="8" y="4" width="15" height="2" fill="${c}"/><rect x="8" y="5" width="15" height="1" fill="${d}"/><rect x="15" y="6" width="2" height="2" fill="${c}"/><rect x="19" y="6" width="2" height="3" fill="${c}"/><rect x="20" y="8" width="1" height="1" fill="${d}"/><rect x="2" y="2" width="1" height="1" fill="#fff" opacity=".6"/></svg>`;}
+const GOLD=keySVG('#F4C34A','#B88A1E'), SILV=keySVG('#D5E2DE','#7E948D');
+$$('[data-key]').forEach(e=>e.innerHTML=e.dataset.key==='gold'?GOLD:SILV);
+$('#k1').innerHTML=GOLD;
+const CUR=`<svg viewBox="0 0 10 14"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H5v-2H4v1H3v1H1v1H0z" fill="#12302A"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v2H4V9H3v1H2v1H1z" fill="#fff"/></svg>`;
+$$('.cursor').forEach(e=>e.innerHTML=CUR);
+// captions
+const CAPS={
+ s1:['키 파일 잃어버려도','앱 업데이트 돼요','구글 플레이 <em>5단계</em>'],
+ s2:['구글 플레이 앱 키는','<em>두 개</em>예요'],
+ s3:['<em>앱 서명 키</em>는','구글이 보관해요'],
+ s4:['내 손에 있는 건','<em>업로드 키</em> 하나'],
+ s5:['그래서 잃어버려도','앱이 <em>잠기지 않아요</em>'],
+ s6:['다시 받는 법,','딱 <em>5단계</em>예요'],
+ s7:['① <em>새 업로드 키</em> 만들기','안드로이드 스튜디오에서'],
+ s8:['② 인증서 내보내기','<em>PEM 파일</em>이 생겨요'],
+ s9:['③ <em>앱 서명</em> 페이지 열기','Play Console에서'],
+ s10:['④ <em>재설정 요청</em> 누르기','업로드 키 인증서 칸에서'],
+ s11:['⑤ 이유 적고 <em>PEM</em> 올리기','그러면 요청 끝'],
+ s12:['근데 서명 키를','<em>직접</em> 관리했다면?'],
+ s13:['잃어버리면','<em>재설정이 안 돼요</em>'],
+ s14:['2021년 8월 이후 앱은','<em>Play 앱 서명</em>이 필수'],
+ s15:['키 유효 기간은','<em>25년</em> 이상으로 잡아요'],
+ s16:['키 파일·비밀번호는','<em>안전한 곳</em>에 보관해요'],
+ s17:['키 파일 잃었을 때','꺼내 보게 <em>저장</em>']
+};
+for(const id in CAPS){const c=document.createElement('div');c.className='cap'+(id==='s1'?' hook':'');
+ c.innerHTML=CAPS[id].map(t=>`<span class="l"><span>${t}</span></span>`).join('');$('#'+id).prepend(c);}
+
+const D=51.6;
+const tl=gsap.timeline({paused:true});
+const T=[0,3.2,6.0,8.8,11.6,14.6,17.4,20.4,23.6,26.6,29.6,32.6,35.6,38.8,42.2,45.2,48.2,D];
+// scene show/hide + captions
+for(let i=1;i<=17;i++){
+ const id='#s'+i, a=T[i-1], b=T[i];
+ tl.fromTo(id,{opacity:0},{opacity:1,duration:i===1?0.01:0.18},a);
+ if(i<17) tl.to(id,{opacity:0,duration:0.2,ease:'power2.in'},b-0.2);
+ $$(id+' .cap .l>span').forEach((s,k)=>tl.from(s,{yPercent:115,duration:0.4,ease:'power3.out'},a+0.08+k*(i===1?0.55:0.3)));
+}
+// moods & props by time
+const moodAt=[[0,'surprise'],[1.8,'base'],[8.8,'glint'],[11.6,'excited'],[14.6,'think'],[17.4,'base'],[26.6,'wink'],[29.6,'smile'],[32.6,'doubt'],[35.6,'sad'],[38.8,'serious'],[42.2,'star'],[45.2,'base'],[48.2,'proud']];
+const propAt=[[8.8,11.6,'laptop'],[14.6,17.4,'clipboard'],[17.4,20.4,'hat'],[35.6,38.8,'sign']];
+const imgs=$$('#slimeBox img.m'), props=$$('#slimeBox img.prop');
+const draw=t=>{let m='base';for(const [s,k] of moodAt) if(t>=s) m=k;
+ imgs.forEach(i=>i.classList.toggle('on',i.id==='m_'+m));
+ props.forEach(p=>{let on=false;for(const [a,b,k] of propAt) if(p.id==='pr_'+k&&t>=a&&t<b-0.05) on=true;p.style.opacity=on?1:0;});};
+const clock={t:0};
+tl.fromTo(clock,{t:0},{t:D,duration:D,ease:'none',onUpdate:()=>draw(clock.t)},0);
+
+const S='#slimeBox',SH='#shadow';
+const hop=(t,n,h=60,d=0.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+ tl.to(S,{y:-h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+   .to(S,{y:0,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+   .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+   .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+   .to(SH,{scale:.7,opacity:.5,duration:d*.45},s).to(SH,{scale:1,opacity:1,duration:d*.4},s+d*.45);}};
+const squash=t=>tl.to(S,{scaleY:.8,scaleX:1.15,duration:.07},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.07);
+const move=(t,x,d=.45)=>tl.to([S,SH],{x,duration:d,ease:'power2.inOut'},t);
+const breathe=(a,b)=>tl.fromTo('#cam',{scale:1},{scale:1.03,duration:b-a,ease:'sine.inOut'},a);
+const click=(cur,t,x,y,fx,fy)=>{tl.fromTo(cur,{opacity:0,x:fx,y:fy},{opacity:1,x:x,y:y,duration:.55,ease:'power2.inOut',immediateRender:false},t-.6)
+ .to(cur,{scale:.8,duration:.08,yoyo:true,repeat:1},t);};
+
+// ---------- S1 hook 0-3.2
+tl.set(S,{y:0});
+tl.fromTo('#k1',{y:-1100,rotation:-30},{y:0,rotation:-8,duration:.4,ease:'power3.in'},0.02)
+  .to('#k1',{scaleY:.8,duration:.06,yoyo:true,repeat:1},0.42);
+tl.fromTo('#q1',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.3,ease:'back.out(3)'},0.9);
+tl.to('#k1',{x:900,rotation:40,opacity:0,duration:.45,ease:'power3.in'},1.3).to('#q1',{opacity:0,duration:.2},1.5);
+squash(0.45); 
+$$('#mini .c').forEach((c,k)=>{tl.from(c,{y:60,opacity:0,duration:.25,ease:'back.out(2)'},1.75+k*.06)
+  .call(()=>{},null,2.1+k*.15);
+  tl.to(c,{backgroundColor:'#F4C34A',borderColor:'#F4C34A',color:'#132B26',duration:.12},2.1+k*.15);});
+hop(2.1,2,46);
+
+// ---------- S2 two keys 3.2-6.0
+tl.fromTo('#c2a',{y:400,rotation:-10,opacity:0},{y:0,rotation:-2,opacity:1,duration:.5,ease:'back.out(1.6)'},3.3)
+  .fromTo('#c2b',{y:400,rotation:10,opacity:0},{y:0,rotation:2,opacity:1,duration:.5,ease:'back.out(1.6)'},3.5)
+  .to('#c2a .key',{rotation:-6,duration:.5,yoyo:true,repeat:3,ease:'sine.inOut'},3.9)
+  .to('#c2b .key',{rotation:6,duration:.5,yoyo:true,repeat:3,ease:'sine.inOut'},3.9);
+hop(4.4,2,40); breathe(3.2,6.0);
+
+// ---------- S3 vault 6.0-8.8
+tl.set('#door',{rotationY:-105,transformPerspective:1400},0);
+tl.from('#vault',{y:80,opacity:0,duration:.35,ease:'power2.out'},6.05);
+tl.to('#k3',{x:820,y:-0,rotation:360,duration:.7,ease:'power2.inOut'},6.35)
+  .set('#k3',{opacity:0},7.05).from('#k3in',{opacity:0,duration:.01},7.05);
+tl.to('#door',{rotationY:0,duration:.45,ease:'power3.in'},7.0)
+  .to('#dial',{rotation:-270,duration:.7,ease:'power2.inOut'},7.45);
+tl.from('#ch3',{y:40,opacity:0,duration:.3,ease:'back.out(2)'},7.6);
+move(6.2,-230); squash(7.2);
+
+// ---------- S4 upload key 8.8-11.6
+move(8.85,230);
+tl.from('#c4',{x:-300,opacity:0,duration:.45,ease:'power3.out'},8.95);
+tl.fromTo('#k4',{y:-500,rotation:-20,opacity:0},{y:0,rotation:-6,opacity:1,duration:.4,ease:'power3.in'},9.2)
+  .to('#k4',{y:520,scale:.35,duration:.45,ease:'power2.in'},9.75).to('#k4',{opacity:0,duration:.1},10.15);
+squash(10.15);
+tl.from('#ch4',{y:40,opacity:0,duration:.3,ease:'back.out(2)'},10.2);
+
+// ---------- S5 padlock 11.6-14.6
+move(11.65,0);
+tl.from('#lock',{scale:.4,opacity:0,duration:.4,ease:'back.out(2)'},11.7);
+tl.to('#shackle',{y:-2.2,duration:.35,ease:'back.out(3)'},12.3);
+tl.fromTo('#ok5',{scale:0,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(3)'},12.9);
+tl.from('#ch5',{y:40,opacity:0,duration:.3},13.2);
+hop(12.4,3,60,.45);
+
+// ---------- steps rail S6-S11
+tl.to('#bgn',{opacity:1,duration:.4},14.6).to('#bgn',{opacity:0,duration:.4},32.4);
+tl.fromTo('#bigfive',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.5,ease:'back.out(2)'},14.7).to('#bigfive',{opacity:0,duration:.3},17.2);
+tl.fromTo('#rail',{opacity:0,y:100},{opacity:1,y:100,duration:.3},14.7).to('#rail',{opacity:0,duration:.25},32.35);
+const cells=$$('#rail .c');
+cells.forEach((c,k)=>{tl.from(c,{scale:.3,duration:.3,ease:'back.out(3)'},14.8+k*.08);
+ tl.to(c,{backgroundColor:'#F4C34A',borderColor:'#F4C34A',color:'#132B26',duration:.1},15.1+k*.15)
+   .to(c,{backgroundColor:'#132B26',borderColor:'#24463E',color:'rgba(234,246,240,.35)',duration:.2},16.4);});
+tl.to('#rail',{y:-20,duration:.5,ease:'power3.inOut'},17.2);
+const stepAt=[17.4,20.4,23.6,26.6,29.6];
+stepAt.forEach((t,k)=>{const c=cells[k];
+ tl.to(c,{backgroundColor:'#F4C34A',borderColor:'#F4C34A',color:'#132B26',scale:1.08,duration:.2,ease:'back.out(3)'},t+.05)
+   .to(c,{backgroundColor:'#1E5A48',borderColor:'#4FD1A5',color:'#4FD1A5',scale:1,duration:.2},(stepAt[k+1]||32.4)-.15);});
+['#w7','#w8','#w9','#w10','#w11'].forEach((w,k)=>tl.fromTo(w,{opacity:0,y:200,scale:.94},{opacity:1,y:0,scale:1,duration:.45,ease:'back.out(1.5)'},stepAt[k]+.12));
+hop(15.1,3,50,.42); move(14.65,250); 
+// S7
+tl.fromTo('#k7',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.6,ease:'power2.out'},17.75)
+  .from('#f7',{x:-60,opacity:0,duration:.3},18.4);
+hop(18.5,2,40);
+// S8 terminal typing
+const typed=(id,text,t,dur)=>{const o={n:0},e=$(id);tl.fromTo(o,{n:0},{n:text.length,duration:dur,ease:'none',immediateRender:false,onUpdate:()=>{e.textContent=text.slice(0,Math.round(o.n));}},t);};
+typed('#t8a','$ keytool -export -rfc',20.7,.55);
+typed('#t8b','  -keystore upload-keystore.jks',21.3,.6);
+typed('#t8c','  -alias upload',21.95,.35);
+typed('#t8d','  -file upload_certificate.pem',22.35,.6);
+tl.to('#w8',{boxShadow:'0 0 0 6px #F4C34A',duration:.2},23.0);
+// S9 click
+click('#cur9',24.6,470,955,900,1150);
+tl.to('#b9',{backgroundColor:'#F4C34A',duration:.15},24.65).from('#p9',{y:30,opacity:0,duration:.3},24.75).from('#p9b',{opacity:0,duration:.3},25.0);
+// S10
+click('#cur10',27.8,560,1070,900,1200);
+tl.to('#bt10',{backgroundColor:'#F4C34A',color:'#12302A',scale:.96,duration:.12},27.85).to('#bt10',{scale:1,duration:.2},27.97);
+// S11
+typed('#t11','키 파일을 잃어버렸어요',30.05,.7);
+tl.from('#f11',{x:500,opacity:0,duration:.4,ease:'power3.out'},30.85);
+click('#cur11',31.5,880,1130,700,1250);
+tl.to('#bt11',{scale:.92,duration:.1,yoyo:true,repeat:1},31.5);
+tl.add(()=>{},31.7);
+const st11=document.createElement('div');st11.className='stamp';st11.textContent='요청 끝';
+Object.assign(st11.style,{left:'600px',top:'740px',color:'#4FD1A5',borderColor:'#4FD1A5',opacity:0});$('#s11').appendChild(st11);
+tl.fromTo(st11,{opacity:0,scale:2.6,rotation:-18},{opacity:1,scale:1,rotation:-8,duration:.26,ease:'power4.in'},31.8)
+  .fromTo('#cam',{x:0},{x:10,duration:.05,yoyo:true,repeat:5,ease:'none',immediateRender:false},32.06);
+move(29.65,250,.2); hop(32.0,1,50);
+
+// ---------- S12 32.6-35.6
+move(32.65,0);
+tl.fromTo('#c12a',{x:-500,opacity:0},{x:0,opacity:1,duration:.45,ease:'power3.out'},32.75)
+  .fromTo('#c12b',{x:500,opacity:0},{x:0,opacity:1,duration:.45,ease:'power3.out'},32.95)
+  .to('#c12a',{opacity:.45,scale:.95,duration:.4},33.9)
+  .to('#c12b',{scale:1.04,duration:.4,ease:'back.out(2)'},33.9)
+  .fromTo('#q12',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.3,ease:'back.out(3)'},34.2)
+  .to('#k12',{rotation:-8,duration:.15,yoyo:true,repeat:5},34.3);
+
+// ---------- S13 35.6-38.8
+tl.from('#c13',{scale:.8,opacity:0,duration:.35,ease:'back.out(2)'},35.65);
+tl.to('#k13a',{x:-30,y:30,rotation:-14,duration:.35,ease:'power2.out'},36.1).to('#k13b',{x:30,y:40,rotation:16,duration:.35,ease:'power2.out'},36.1);
+tl.fromTo('#st13',{opacity:0,scale:2.8,rotation:-20},{opacity:1,scale:1,rotation:-7,duration:.28,ease:'power4.in'},36.4)
+  .fromTo('#cam',{x:0},{x:12,duration:.05,yoyo:true,repeat:5,ease:'none',immediateRender:false},36.68);
+tl.from('#ch13',{y:40,opacity:0,duration:.3},37.2);
+tl.to(S,{y:20,scaleY:.9,duration:.4},36.5).to(S,{y:0,scaleY:1,duration:.4},38.2);
+
+// ---------- S14 38.8-42.2
+tl.from('#cal',{y:300,opacity:0,rotation:6,duration:.45,ease:'back.out(1.6)'},38.9);
+const mo={v:1};tl.fromTo(mo,{v:1},{v:8,duration:1.1,ease:'power2.out',onUpdate:()=>{$('#mon').textContent=Math.round(mo.v)+'월';}},39.4);
+tl.to('#mon',{scale:1.12,duration:.15,yoyo:true,repeat:1},40.5);
+tl.fromTo('#st14',{opacity:0,scale:2.6,rotation:20},{opacity:1,scale:1,rotation:8,duration:.26,ease:'power4.in'},40.8);
+move(38.85,-300); hop(41.0,2,40);
+
+// ---------- S15 42.2-45.2
+move(42.25,0);
+tl.from('#n15',{scale:.5,opacity:0,duration:.4,ease:'back.out(2)'},42.3);
+const yr={v:0};tl.fromTo(yr,{v:0},{v:25,duration:1.2,ease:'power3.out',onUpdate:()=>{$('#num15').textContent=Math.round(yr.v);}},42.5);
+tl.fromTo('#bb15',{width:'0%'},{width:'100%',duration:1.2,ease:'power3.out'},42.5);
+tl.from('#l15',{y:40,opacity:0,duration:.3},43.5);
+tl.fromTo('#cam',{scale:1},{scale:1.05,duration:2.6,ease:'sine.inOut',immediateRender:false},42.3).to('#cam',{scale:1,duration:.2},45.0);
+hop(43.6,2,70);
+
+// ---------- S16 45.2-48.2
+tl.set('#lid16',{rotation:-25},0);
+tl.from('#box16',{y:120,opacity:0,duration:.35,ease:'back.out(2)'},45.25).from('#lid16',{y:120,opacity:0,duration:.35,ease:'back.out(2)'},45.25);
+tl.from('#f16',{x:-500,opacity:0,duration:.4,ease:'power3.out'},45.6).from('#pw16',{x:500,opacity:0,duration:.4,ease:'power3.out'},46.0);
+tl.to('#f16',{y:260,scale:.6,opacity:0,duration:.4,ease:'power2.in'},46.5).to('#pw16',{y:170,scale:.6,opacity:0,duration:.4,ease:'power2.in'},46.6);
+tl.to('#lid16',{rotation:0,duration:.3,ease:'bounce.out'},46.9);
+tl.fromTo('#ok16',{scale:0,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(3)'},47.3);
+move(45.25,330); squash(46.95);
+
+// ---------- S17 48.2-51.6
+move(48.25,0);
+const RC=['① 새 업로드 키 만들기','② 인증서 PEM 내보내기','③ 앱 서명 페이지 열기','④ 재설정 요청 누르기','⑤ 이유 적고 PEM 올리기'];
+const rc=$('#rc');RC.forEach((t,k)=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:22px;height:80px;margin-bottom:12px;padding:0 28px;border-radius:20px;background:#183530;border:3px solid #2B5148;font-size:40px;font-weight:900';
+ r.innerHTML=`<i style="width:44px;height:44px;border-radius:12px;background:#24463E;flex:none;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 8 8" style="width:32px;height:32px;opacity:0;shape-rendering:crispEdges"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#4FD1A5"/></svg></i><span>${t}</span>`;rc.appendChild(r);
+ tl.from(r,{x:-140,opacity:0,duration:.3,ease:'power3.out'},48.3+k*.12).to(r.querySelector('svg'),{opacity:1,duration:.1},48.6+k*.15);});
+tl.from('#save17',{y:80,opacity:0,duration:.35,ease:'back.out(2)'},49.4);
+click('#cur17',50.2,640,1170,900,1300);
+tl.to('#bm path',{attr:{fill:'#F4C34A'},duration:.15},50.25).to('#save17',{scale:1.08,duration:.15,yoyo:true,repeat:1},50.25);
+hop(50.4,2,24);
+tl.to('#cam',{scale:1.12,duration:.9,ease:'power2.in'},50.7);
+tl.to('#flash',{opacity:0,duration:.01},D-0.02);
+
+window.__timelines=window.__timelines||{};
+window.__timelines['main']=tl;
+tl.seek(0);
+})();
+</script>
+</body>
+</html>
