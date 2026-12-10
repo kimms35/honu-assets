@@ -2,7 +2,7 @@
 
 python3 check.py out/reel.mp4
 
-1. 길이 45초 이상, 1080x1920, 30fps 인지 본다.
+1. 길이 25~60초, 1080x1920, 30fps 인지 본다(2026-12-11 채널 주인: "시간은 조금 더 자유로워도 돼").
 2. 1초마다 한 장씩 프레임을 뽑아 out/check_1.png, check_2.png … (한 장에 8칸, 칸마다 시각 표시)로 묶는다.
    이 그림들을 Read 로 전부 직접 열어, 글자가 화면 밖으로 나가거나 잘리거나 겹친 곳, 슬라임이 가려진 곳,
    자막이 위쪽이 아닌 곳, 깨진 글꼴이 없는지 눈으로 확인한다.
@@ -24,7 +24,8 @@ dur = float(info["format"]["duration"])
 num, den = st["r_frame_rate"].split("/")
 fps = float(num) / float(den)
 problems = []
-if dur < 45: problems.append(f"길이 {dur:.1f}초: 45초 미만")
+if dur < 25: problems.append(f"길이 {dur:.1f}초: 25초 미만")
+if dur > 60.5: problems.append(f"길이 {dur:.1f}초: 60초 넘음")
 if (st["width"], st["height"]) != (1080, 1920): problems.append(f"크기 {st['width']}x{st['height']}: 1080x1920 아님")
 if abs(fps - 30) > 0.01: problems.append(f"fps {fps}: 30 아님")
 print(f"길이 {dur:.1f}초, {st['width']}x{st['height']}, {fps:g}fps")
