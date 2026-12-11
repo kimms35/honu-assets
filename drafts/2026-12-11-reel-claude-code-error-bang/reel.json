@@ -1,0 +1,61 @@
+{
+ "slug": "claude-code-error-bang",
+ "source": [
+  "Claude Code 공식 문서 'Common workflows'(Fix bugs efficiently·Work with images), 'Best practices', 'Interactive mode'(Shell mode with ! prefix·키보드 단축키)",
+  "2026-12-11 확인"
+ ],
+ "hook": {
+  "lines": [
+   "클로드 코드에 에러 넘길 때",
+   "복붙 말고 ! 하나면 돼요"
+  ]
+ },
+ "scenes": [
+  [
+   0,
+   "훅: 클로드 코드에 에러 넘길 때 / 복붙 말고 ! 하나면 돼요 (복사해서 붙이기 ✕ vs ! 붙여 실행 ✓)"
+  ],
+  [
+   3.0,
+   "명령어 앞에 ! 하나 / 붙여서 실행하면 (터미널에 ! npm test)"
+  ],
+  [
+   6.0,
+   "결과가 대화에 들어가고 / 알아서 답이 와요 (명령+결과가 대화에 추가됨)"
+  ],
+  [
+   9.0,
+   "에러 화면은 캡처해서 / Ctrl+V로 붙여요 ([Image #1] 칩)"
+  ],
+  [
+   12.0,
+   "윈도우는 Alt+V / 맥 iTerm2는 Cmd+V (기본 Ctrl+V, 창에 끌어다 놓기 OK)"
+  ],
+  [
+   15.0,
+   "같이 알려 주면 좋은 3가지: 에러가 다시 나는 명령·에러 나기 전 순서·매번인지 가끔인지"
+  ],
+  [
+   20.5,
+   "통과할 때까지 / 고치게 맡기세요 (테스트 실패 → 테스트 통과)"
+  ],
+  [
+   24.0,
+   "고쳤으면 실행 결과도 / 보여 달라고 하세요 (돌린 명령·나온 결과 영수증)"
+  ],
+  [
+   27.0,
+   "두 번 고쳐도 안 되면 / /clear로 비우고 새로 (알게 된 걸 넣어 다시 물어보기)"
+  ],
+  [
+   30.5,
+   "에러는 복붙 말고 !로 / 저장해 두고 쓰세요 (4가지 정리 + 저장 버튼)"
+  ]
+ ],
+ "music": {
+  "mood": "bright",
+  "seed": "claude-code-error-bang"
+ },
+ "duration": 34.0,
+ "render": "reel-free HyperFrames"
+}

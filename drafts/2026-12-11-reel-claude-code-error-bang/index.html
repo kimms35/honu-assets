@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--bg:#14112A;--bg2:#1C1838;--win:#0B0A19;--line:#332E5E;--ink:#F3F1FF;--dim:rgba(243,241,255,.6);--lime:#C6F432;--red:#FF5C6C;--sky:#7FB8FF;--sun:#FFD25A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.bg{position:absolute;inset:0;background:radial-gradient(60% 30% at 50% 50%,rgba(127,184,255,.12),transparent 70%),linear-gradient(#18143A,#14112A 55%,#0F0C21)}
+.dots{position:absolute;inset:-60px;opacity:.55;background-image:radial-gradient(rgba(255,255,255,.07) 3px,transparent 3.5px);background-size:44px 44px}
+.glow{position:absolute;width:700px;height:700px;border-radius:50%;filter:blur(40px);opacity:.25}
+#g1{left:-260px;top:520px;background:#5B3FD9}
+#g2{right:-300px;top:1100px;background:#2A8C6E}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.topic{position:absolute;left:64px;top:198px;font-size:34px;font-weight:900;color:var(--bg);background:var(--lime);padding:6px 18px;border-radius:12px}
+.src{position:absolute;right:64px;top:150px;text-align:right;font-size:26px;font-weight:700;color:var(--dim);line-height:1.3}
+.cap{position:absolute;left:40px;right:40px;top:300px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14}
+.cap .l{display:block;overflow:hidden;padding:4px 0}
+.cap .l>span{display:inline-block}
+.f1{font-size:86px}.f2{font-size:104px}
+.k{color:var(--lime)}.r{color:var(--red)}.s{color:var(--sun)}
+.scene{position:absolute;inset:0;opacity:0}
+.mono{font-family:P;font-weight:800;letter-spacing:-1px}
+/* windows */
+.win{position:absolute;background:var(--win);border:5px solid var(--line);border-radius:30px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.win .hd{height:62px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#151330;border-bottom:4px solid var(--line)}
+.win .hd i{width:18px;height:18px;border-radius:50%;background:#3E3870;display:block}
+.win .hd b{margin-left:14px;font-size:34px;font-weight:800;color:var(--dim)}
+.win .bd{padding:22px 30px}
+.ln{font-size:38px;font-weight:800;line-height:1.5;white-space:nowrap}
+.lbl{position:absolute;font-size:34px;font-weight:800;color:var(--dim);background:rgba(255,255,255,.08);padding:6px 16px;border-radius:10px}
+/* s1 */
+#hA{left:70px;top:700px;width:450px;height:470px}
+#hB{left:560px;top:700px;width:450px;height:470px;border-color:var(--lime)}
+.sel{position:absolute;left:24px;top:84px;height:180px;width:0;background:rgba(127,184,255,.28);border-radius:6px}
+.mark{position:absolute;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:80px;font-weight:900;opacity:0}
+#xA{left:300px;top:1030px;background:#3A3550;color:#B9B4D6}
+#oB{left:860px;top:1030px;background:var(--lime);color:var(--bg)}
+.mini{position:absolute;left:24px;right:24px;bottom:28px;height:150px;border-radius:20px;background:#1E1A40;padding:18px 20px;font-size:34px;font-weight:800;line-height:1.35}
+/* s2/s3 terminal */
+#term{left:80px;right:80px;top:690px;height:340px}
+.prompt{font-size:58px;font-weight:900}
+.prompt .bang{color:var(--lime);font-size:72px}
+.caret{display:inline-block;width:26px;height:56px;background:var(--lime);vertical-align:-8px;margin-left:6px}
+#out{margin-top:16px}
+#chat{position:absolute;left:80px;right:80px;top:1050px;height:220px;background:#1E1A40;border:5px solid #4A4390;border-radius:30px;padding:24px 28px;opacity:0}
+.added{display:inline-block;font-size:34px;font-weight:900;color:var(--bg);background:var(--sky);padding:8px 18px;border-radius:12px}
+.bub{margin-top:20px;display:inline-block;font-size:40px;font-weight:800;background:var(--ink);color:var(--bg);padding:16px 26px;border-radius:26px 26px 26px 8px}
+/* s4 */
+#shot{left:150px;top:690px;width:780px;height:400px}
+.errbox{margin:30px;height:160px;border:5px solid var(--red);border-radius:18px;background:rgba(255,92,108,.12);display:flex;align-items:center;padding:0 30px;gap:24px}
+.errbox .x{width:80px;height:80px;border-radius:50%;background:var(--red);color:#fff;font-size:56px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.errbox .t{font-size:44px;font-weight:900;color:var(--red)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.keys{position:absolute;left:0;right:0;top:1110px;display:flex;justify-content:center;align-items:center;gap:22px}
+.key{min-width:150px;height:110px;padding:0 30px;border-radius:22px;background:#2B2752;border:5px solid #57509A;border-bottom-width:14px;font-size:54px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.plus{font-size:60px;font-weight:900;color:var(--dim)}
+#inp4{position:absolute;left:80px;right:80px;top:1110px;height:120px;border-radius:26px;background:#1E1A40;border:5px solid #4A4390;display:flex;align-items:center;padding:0 26px;gap:18px;opacity:0}
+.chip{font-size:36px;font-weight:900;background:var(--sky);color:var(--bg);padding:8px 16px;border-radius:12px;white-space:nowrap}
+.itx{font-size:40px;font-weight:800;white-space:nowrap}
+/* s5 rows */
+.rows{position:absolute;left:110px;right:110px;top:690px}
+.row{display:flex;align-items:center;height:118px;margin-bottom:22px;padding:0 30px;border-radius:26px;background:var(--bg2);border:4px solid var(--line);opacity:0}
+.row .n{font-size:44px;font-weight:900}
+.row .kc{margin-left:auto;font-size:46px;font-weight:900;padding:10px 24px;border-radius:16px;background:#2B2752;border:4px solid #57509A;border-bottom-width:9px}
+.row.hl{border-color:var(--lime)}
+.row.hl .kc{background:var(--lime);color:var(--bg);border-color:#8FB81A}
+/* s6 checklist */
+.chk{position:absolute;left:110px;right:110px;top:700px}
+.chk .row{height:140px}
+.bx{width:70px;height:70px;border-radius:16px;background:#2B2752;border:4px solid #57509A;margin-right:28px;position:relative;flex:none}
+.bx svg{position:absolute;inset:6px;opacity:0}
+.chk .n{font-size:48px}
+/* s7 */
+#inp7{position:absolute;left:80px;right:80px;top:700px;height:150px;border-radius:28px;background:#1E1A40;border:5px solid #4A4390;padding:0 30px;display:flex;align-items:center}
+#inp7 .itx{font-size:44px}
+.tbar{position:absolute;left:120px;right:120px;top:960px;height:90px;border-radius:45px;background:#2B2752;overflow:hidden}
+.tbar b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red)}
+.tlab{position:absolute;left:0;right:0;top:1080px;text-align:center;font-size:64px;font-weight:900}
+/* s8 receipt */
+#rcpt{position:absolute;left:200px;width:680px;top:680px;height:540px;background:#F3F1FF;color:var(--bg);border-radius:18px;padding:40px 44px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+#rcpt h4{font-size:46px;font-weight:900;border-bottom:4px dashed #B8B3DA;padding-bottom:18px}
+.rl{display:flex;justify-content:space-between;font-size:40px;font-weight:800;margin-top:28px}
+.rl span:first-child{color:#6E68A0}
+.stamp{position:absolute;right:30px;bottom:40px;font-size:56px;font-weight:900;color:#2BA86A;border:7px solid #2BA86A;border-radius:16px;padding:8px 22px;transform:rotate(-10deg);opacity:0}
+/* s9 */
+.tries{position:absolute;left:0;right:0;top:700px;display:flex;justify-content:center;gap:30px}
+.try{font-size:42px;font-weight:900;padding:18px 30px;border-radius:20px;background:var(--bg2);border:4px solid var(--red);color:var(--red);opacity:0}
+#t9{left:80px;right:80px;top:860px;height:300px}
+#wipe{position:absolute;left:80px;right:80px;top:860px;height:300px;border-radius:30px;background:var(--lime)}
+#fresh{position:absolute;left:80px;right:80px;top:1190px;text-align:center;font-size:44px;font-weight:900;color:var(--lime);opacity:0}
+/* s10 */
+.grid4{position:absolute;left:110px;right:110px;top:700px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.g{height:170px;border-radius:28px;background:var(--bg2);border:4px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0}
+.g .big{font-size:58px;font-weight:900;color:var(--lime)}
+.g .sm{font-size:36px;font-weight:800;color:var(--dim);margin-top:4px}
+#save{position:absolute;left:478px;top:1120px;width:124px;height:124px;border-radius:30px;background:var(--bg2);border:5px solid var(--line);opacity:0}
+#save svg{position:absolute;inset:22px}
+#cur{position:absolute;left:640px;top:1260px;width:70px;height:70px;opacity:0}
+/* slime */
+.floor{position:absolute;left:100px;right:100px;top:1500px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
+.shadow{position:absolute;left:452px;top:1488px;width:176px;height:24px;border-radius:50%;background:rgba(0,0,0,.45)}
+#sl{position:absolute;left:428px;top:1300px;width:224px;height:196px;transform-origin:50% 100%}
+#sl img.m{position:absolute;inset:0;width:224px;height:196px;image-rendering:pixelated;opacity:0}
+#sl img.m.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="dots" id="dots"></div><div class="glow" id="g1"></div><div class="glow" id="g2"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="topic">클로드 코드 에러 꿀팁</div>
+ <div class="src">Claude Code 공식 문서<br>2026-12-11 확인</div>
+
+ <!-- S1 hook 0-3 -->
+ <div class="scene" id="s1" style="opacity:1">
+  <div class="cap"><span class="l f1"><span id="h1">클로드 코드에 에러 넘길 때</span></span><span class="l f2"><span id="h2">복붙 말고 <span class="k">!</span> 하나면 돼요</span></span></div>
+  <div class="win" id="hA"><div class="hd"><i></i><i></i><i></i><b>복사해서 붙이기</b></div>
+   <div class="bd"><div class="sel" id="sel"></div><div class="ln r">TypeError:</div><div class="ln">x is undefined</div><div class="ln" style="color:var(--dim)">at user.ts:42</div><div class="ln" style="color:var(--dim)">at run (…)</div></div></div>
+  <div class="win" id="hB"><div class="hd"><i></i><i></i><i></i><b>! 붙여 실행</b></div>
+   <div class="bd"><div class="ln"><span class="k">!</span> npm test</div><div class="ln r">2개 실패</div></div>
+   <div class="mini" id="miniB"><span class="added">대화에 추가됨</span><div style="margin-top:12px">결과 보고 바로 답해요</div></div></div>
+  <div class="mark" id="xA">✕</div><div class="mark" id="oB">✓</div>
+ </div>
+
+ <!-- S2+S3 terminal 3-9 -->
+ <div class="scene" id="s2">
+  <div class="cap" id="c2"><span class="l f1"><span id="a1">명령어 앞에 <span class="k">!</span> 하나</span></span><span class="l f2"><span id="a2">붙여서 실행하면</span></span></div>
+  <div class="cap" id="c3"><span class="l f1"><span id="b1">결과가 대화에 들어가고</span></span><span class="l f2"><span id="b2"><span class="k">알아서</span> 답이 와요</span></span></div>
+  <div class="win" id="term"><div class="hd"><i></i><i></i><i></i><b>Claude Code</b></div>
+   <div class="bd"><div class="prompt"><span class="bang" id="bang">!</span> <span id="ty2"></span><span class="caret" id="caret2"></span></div>
+    <div id="out"><div class="ln r" id="o1">✕ 테스트 2개 실패</div><div class="ln" id="o2">TypeError: x is undefined</div></div></div></div>
+  <div id="chat"><span class="added" id="ad3">명령 + 결과가 대화에 추가됨</span><br><span class="bub" id="bub3">user.ts 42번째 줄을 볼게요</span></div>
+  <div class="lbl" id="lb3" style="right:80px;top:1290px">설명용 화면</div>
+ </div>
+
+ <!-- S4 screenshot 9-12 -->
+ <div class="scene" id="s4">
+  <div class="cap"><span class="l f1"><span id="d1">에러 화면은 캡처해서</span></span><span class="l f2"><span id="d2"><span class="k">Ctrl+V</span>로 붙여요</span></span></div>
+  <div class="win" id="shot"><div class="hd"><i></i><i></i><i></i><b>localhost:3000</b></div>
+   <div class="errbox"><div class="x">!</div><div class="t">화면이 안 떠요</div></div>
+   <div style="margin:0 30px;height:28px;border-radius:14px;background:#24204A;width:60%"></div>
+   <div style="margin:18px 30px;height:28px;border-radius:14px;background:#24204A;width:40%"></div></div>
+  <div class="flash" id="fl4"></div>
+  <div class="keys" id="keys4"><div class="key" id="k1">Ctrl</div><div class="plus" id="kp">+</div><div class="key" id="k2">V</div></div>
+  <div id="inp4"><span class="chip">[Image #1]</span><span class="itx" id="ty4"></span></div>
+  <div class="lbl" style="right:80px;top:1250px" id="lb4">설명용 화면</div>
+ </div>
+
+ <!-- S5 keys 12-15 -->
+ <div class="scene" id="s5">
+  <div class="cap"><span class="l f1"><span id="e1">윈도우는 <span class="k">Alt+V</span></span></span><span class="l f1"><span id="e2">맥 iTerm2는 Cmd+V</span></span></div>
+  <div class="rows">
+   <div class="row" id="r1"><span class="n">기본</span><span class="kc">Ctrl+V</span></div>
+   <div class="row hl" id="r2"><span class="n">윈도우·WSL</span><span class="kc">Alt+V</span></div>
+   <div class="row" id="r3"><span class="n">맥 iTerm2</span><span class="kc">Cmd+V</span></div>
+   <div class="row" id="r4"><span class="n">창에 끌어다 놓기</span><span class="kc">OK</span></div>
+  </div>
+ </div>
+
+ <!-- S6 checklist 15-20.5 -->
+ <div class="scene" id="s6">
+  <div class="cap"><span class="l f1"><span id="f1">같이 알려 주면 좋은</span></span><span class="l f2"><span id="f2"><span class="s">3가지</span></span></span></div>
+  <div class="chk">
+   <div class="row" id="q1"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#C6F432"/></svg></div><span class="n">에러가 다시 나는 명령</span></div>
+   <div class="row" id="q2"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#C6F432"/></svg></div><span class="n">에러 나기 전 순서</span></div>
+   <div class="row" id="q3"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#C6F432"/></svg></div><span class="n">매번인지, 가끔인지</span></div>
+  </div>
+ </div>
+
+ <!-- S7 until pass 20.5-24 -->
+ <div class="scene" id="s7">
+  <div class="cap"><span class="l f2"><span id="g1c"><span class="k">통과할 때까지</span></span></span><span class="l f1"><span id="g2c">고치게 맡기세요</span></span></div>
+  <div id="inp7"><span class="itx" id="ty7"></span></div>
+  <div class="tbar"><b id="tb"></b></div>
+  <div class="tlab" id="tl1"><span class="r">테스트 실패</span></div>
+  <div class="tlab" id="tl2" style="opacity:0"><span class="k">테스트 통과</span></div>
+ </div>
+
+ <!-- S8 receipt 24-27 -->
+ <div class="scene" id="s8">
+  <div class="cap"><span class="l f1"><span id="h81">고쳤으면 <span class="k">실행 결과</span>도</span></span><span class="l f1"><span id="h82">보여 달라고 하세요</span></span></div>
+  <div id="rcpt"><h4>실행 결과</h4>
+   <div class="rl"><span>돌린 명령</span><span>npm test</span></div>
+   <div class="rl"><span>나온 결과</span><span>모두 통과</span></div>
+   <div class="rl"><span>바꾼 파일</span><span>user.ts</span></div>
+   <div class="stamp" id="st8">확인</div></div>
+  <div class="lbl" style="right:80px;top:1240px">설명용 화면</div>
+ </div>
+
+ <!-- S9 /clear 27-30.5 -->
+ <div class="scene" id="s9">
+  <div class="cap"><span class="l f1"><span id="i1">두 번 고쳐도 안 되면</span></span><span class="l f2"><span id="i2"><span class="k">/clear</span>로 비우고 새로</span></span></div>
+  <div class="tries"><div class="try" id="tr1">1번째 수정 ✕</div><div class="try" id="tr2">2번째 수정 ✕</div></div>
+  <div class="win" id="t9"><div class="hd"><i></i><i></i><i></i><b>Claude Code</b></div>
+   <div class="bd"><div class="prompt">&gt; <span id="ty9"></span><span class="caret"></span></div></div></div>
+  <div id="wipe"></div>
+  <div id="fresh">알게 된 걸 넣어 다시 물어보기</div>
+ </div>
+
+ <!-- S10 recap 30.5-34 -->
+ <div class="scene" id="s10">
+  <div class="cap"><span class="l f1"><span id="j1">에러는 복붙 말고 <span class="k">!</span>로</span></span><span class="l f1"><span id="j2">저장해 두고 쓰세요</span></span></div>
+  <div class="grid4">
+   <div class="g" id="w1"><span class="big">! 명령어</span><span class="sm">결과까지 넘기기</span></div>
+   <div class="g" id="w2"><span class="big">Ctrl+V</span><span class="sm">에러 화면 캡처</span></div>
+   <div class="g" id="w3"><span class="big">통과까지</span><span class="sm">테스트로 확인</span></div>
+   <div class="g" id="w4"><span class="big">/clear</span><span class="sm">두 번 틀리면</span></div>
+  </div>
+  <div id="save"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M1 0h6v8L4 6 1 8z" fill="#C6F432"/></svg></div>
+  <svg id="cur" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0 0h1v1h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z" fill="#fff"/><path d="M1 2h1v1h1v1h1v1H2v1H1z" fill="#14112A" opacity=".0"/></svg>
+ </div>
+
+ <div class="floor"></div>
+ <div class="shadow" id="shd"></div>
+ <div id="sl">
+  <img class="m on" id="m_base" src="slime/base.png"><img class="m" id="m_glint" src="slime/glint.png"><img class="m" id="m_excited" src="slime/excited.png"><img class="m" id="m_wink" src="slime/wink.png"><img class="m" id="m_smile" src="slime/smile.png"><img class="m" id="m_think" src="slime/think.png"><img class="m" id="m_proud" src="slime/proud.png"><img class="m" id="m_doubt" src="slime/doubt.png"><img class="m" id="m_dizzy" src="slime/dizzy.png">
+  <img class="prop" id="p_laptop" src="props/laptop.png"><img class="prop" id="p_clipboard" src="props/clipboard.png"><img class="prop" id="p_magnifier" src="props/magnifier.png"><img class="prop" id="p_sign" src="props/sign.png">
+ </div>
+</div>
+</div>
+
+<script>
+(function(){
+ const D=34;
+ const tl=gsap.timeline({paused:true});
+ const moodAt=[[0,'base'],[3.4,'glint'],[7.4,'excited'],[9.3,'wink'],[12.3,'smile'],[15.2,'think'],[22.9,'proud'],[24.3,'doubt'],[27.6,'dizzy'],[29.6,'base']];
+ const typers=[
+  ['ty2','npm test',3.5,9],
+  ['ty4',' 이 에러 원인이 뭘까요?',10.9,14],
+  ['ty7','테스트 돌리고 통과할 때까지 고쳐 줘',20.8,13],
+  ['ty9','/clear',28.7,8]
+ ];
+ const els={};typers.forEach(a=>els[a[0]]=document.getElementById(a[0]));
+ const imgs=[...document.querySelectorAll('#sl img.m')];
+ let last='';
+ const upd=t=>{
+  let m='base';for(const [s,k] of moodAt) if(t>=s) m=k;
+  if(m!==last){imgs.forEach(i=>i.classList.toggle('on',i.id==='m_'+m));last=m;}
+  for(const [id,txt,st,cps] of typers){const n=Math.max(0,Math.min(txt.length,Math.floor((t-st)*cps)));els[id].textContent=txt.slice(0,n);}
+ };
+ const clock={t:0};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>upd(clock.t)},0);
+
+ const S='#sl',SH='#shd';
+ const capIn=(ids,t)=>ids.forEach((id,k)=>tl.fromTo(id,{yPercent:110},{yPercent:0,duration:.38,ease:'power3.out'},t+k*.32));
+ const capOut=(ids,t)=>tl.to(ids,{yPercent:-110,duration:.25,ease:'power3.in'},t);
+ const show=(id,t)=>tl.fromTo(id,{opacity:0},{opacity:1,duration:.15},t);
+ const hide=(id,t)=>tl.to(id,{opacity:0,duration:.25},t);
+ const hop=(t,n,h=60,d=.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+  tl.to(S,{y:-h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+    .to(S,{y:0,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+    .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+    .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92);}};
+ const prop=(id,a,b)=>{tl.fromTo(id,{opacity:0,scale:.6},{opacity:1,scale:1,duration:.25,ease:'back.out(3)'},a);tl.to(id,{opacity:0,duration:.2},b);};
+ const moveSl=(x,t,d=.45)=>{tl.to(S,{x,duration:d,ease:'power2.inOut'},t).to(SH,{x,duration:d,ease:'power2.inOut'},t);};
+ // ambient motion everywhere
+ tl.to('#dots',{x:44,y:44,duration:D,ease:'none'},0);
+ tl.to('#g1',{x:160,y:-120,duration:D/2,ease:'sine.inOut',yoyo:true,repeat:1},0);
+ tl.to('#g2',{x:-180,y:140,duration:D/2,ease:'sine.inOut',yoyo:true,repeat:1},0);
+
+ // ---------- S1 hook 0-3
+ tl.fromTo(S,{y:-260},{y:0,duration:.3,ease:'power3.in'},0.0)
+   .to(S,{scaleY:.74,scaleX:1.22,duration:.07},0.3).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},0.37);
+ capIn(['#h1','#h2'],0.05);
+ tl.fromTo('#sel',{width:0},{width:400,duration:.8,ease:'power1.inOut'},0.2);
+ tl.fromTo('#hA',{rotation:0},{rotation:-3,duration:.4},0.2).fromTo('#hB',{rotation:0,scale:1},{rotation:2,scale:1.04,duration:.4,ease:'back.out(2)'},0.6);
+ tl.fromTo('#miniB',{y:40,opacity:.3},{y:0,opacity:1,duration:.4,ease:'back.out(2)'},0.7);
+ tl.to('#hA',{filter:'grayscale(1) brightness(.6)',duration:.3},1.2);
+ tl.fromTo('#xA',{scale:2,opacity:0},{scale:1,opacity:1,duration:.25,ease:'power4.in'},1.2)
+   .fromTo('#oB',{scale:2,opacity:0},{scale:1,opacity:1,duration:.25,ease:'power4.in'},1.55);
+ hop(1.9,2,50);
+ tl.to('#hB',{y:-14,duration:.5,yoyo:true,repeat:1,ease:'sine.inOut'},1.9);
+ tl.to(['#hA','#xA'],{x:-1100,duration:.4,ease:'power3.in'},2.75).to(['#hB','#oB'],{x:1100,duration:.4,ease:'power3.in'},2.75);
+ capOut(['#h1','#h2'],2.75);
+ tl.to('#s1',{opacity:0,duration:.1},3.0);
+
+ // ---------- S2 terminal 3-6, S3 output 6-9
+ show('#s2',3.0);
+ moveSl(-330,3.0);
+ prop('#p_laptop',3.3,5.9);
+ tl.fromTo('#term',{y:300,opacity:0},{y:0,opacity:1,duration:.45,ease:'back.out(1.4)'},3.0);
+ tl.set('#out',{opacity:0},0);
+ capIn(['#a1','#a2'],3.1);
+ tl.fromTo('#bang',{scale:2.4,color:'#ffffff'},{scale:1,color:'#C6F432',duration:.35,ease:'back.out(3)'},3.35);
+ tl.to('#caret2',{opacity:0,duration:.01,yoyo:true,repeat:9,repeatDelay:.27},3.2);
+ tl.to('#term',{scale:1.03,duration:.3,yoyo:true,repeat:1},4.6);
+ tl.to('#bang',{scale:1.35,duration:.25,yoyo:true,repeat:3,ease:'sine.inOut'},4.9);
+ capOut(['#a1','#a2'],5.85);
+ // S3
+ tl.set('#out',{opacity:1},6.0);
+ tl.fromTo('#o1',{x:-60,opacity:0},{x:0,opacity:1,duration:.25},6.05).fromTo('#o2',{x:-60,opacity:0},{x:0,opacity:1,duration:.25},6.2);
+ capIn(['#b1','#b2'],6.1);
+ tl.to('#term',{y:-20,duration:.4,ease:'power2.out'},6.6);
+ tl.fromTo('#chat',{y:120,opacity:0},{y:0,opacity:1,duration:.4,ease:'back.out(1.6)'},6.7);
+ tl.fromTo('#ad3',{scale:.4,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(3)'},6.95);
+ tl.fromTo('#bub3',{y:40,opacity:0},{y:0,opacity:1,duration:.35,ease:'back.out(2)'},7.6);
+ tl.fromTo('#lb3',{opacity:0},{opacity:1,duration:.2},7.0);
+ tl.to(S,{y:-40,duration:.14,yoyo:true,repeat:1},7.4);
+ tl.to('#chat',{y:-8,duration:.6,yoyo:true,repeat:1,ease:'sine.inOut'},7.9);
+ capOut(['#b1','#b2'],8.75);
+ tl.to('#s2',{opacity:0,x:-200,duration:.3,ease:'power2.in'},8.75);
+
+ // ---------- S4 screenshot 9-12
+ show('#s4',9.0);
+ capIn(['#d1','#d2'],9.05);
+ tl.fromTo('#shot',{scale:.85,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(1.6)'},9.0);
+ tl.fromTo('#fl4',{opacity:0},{opacity:.85,duration:.06},9.6).to('#fl4',{opacity:0,duration:.3},9.66);
+ tl.to('#shot',{scale:.5,x:-170,y:-120,rotation:-6,duration:.5,ease:'power3.inOut'},9.8);
+ tl.fromTo('#k1',{y:-80,opacity:0},{y:0,opacity:1,duration:.25,ease:'back.out(3)'},10.1).fromTo('#kp',{opacity:0},{opacity:1,duration:.15},10.25).fromTo('#k2',{y:-80,opacity:0},{y:0,opacity:1,duration:.25,ease:'back.out(3)'},10.3);
+ tl.to(['#k1','#k2'],{y:10,borderBottomWidth:5,duration:.08,yoyo:true,repeat:1},10.6);
+ tl.to('#keys4',{y:-150,opacity:0,duration:.3,ease:'power2.in'},10.75);
+ tl.fromTo('#inp4',{y:60,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},10.75);
+ tl.fromTo('#inp4 .chip',{scale:2.2},{scale:1,duration:.3,ease:'back.out(3)'},10.8);
+ tl.fromTo('#lb4',{opacity:0},{opacity:1,duration:.2},10.9);
+ capOut(['#d1','#d2'],11.75);
+ tl.to('#s4',{opacity:0,duration:.25},11.75);
+
+ // ---------- S5 keys 12-15
+ show('#s5',12.0);
+ moveSl(-300,12.0,.3);
+ capIn(['#e1','#e2'],12.05);
+ ['#r1','#r2','#r3','#r4'].forEach((r,k)=>tl.fromTo(r,{x:180,opacity:0},{x:0,opacity:1,duration:.3,ease:'power3.out'},12.25+k*.3));
+ tl.to('#r2',{scale:1.06,duration:.25,yoyo:true,repeat:1},13.6);
+ hop(13.4,2,45);
+ capOut(['#e1','#e2'],14.75);
+ tl.to('#s5',{opacity:0,duration:.25},14.75);
+
+ // ---------- S6 checklist 15-20.5
+ show('#s6',15.0);
+ moveSl(-330,15.0,.3);
+ prop('#p_clipboard',15.2,20.3);
+ capIn(['#f1','#f2'],15.05);
+ tl.fromTo('#f2',{scale:1.4},{scale:1,duration:.4,ease:'back.out(3)'},15.4);
+ ['#q1','#q2','#q3'].forEach((r,k)=>{const s=15.6+k*1.4;
+  tl.fromTo(r,{x:-160,opacity:0},{x:0,opacity:1,duration:.3,ease:'power3.out'},s)
+    .fromTo(r+' svg',{opacity:0,scale:2.2},{opacity:1,scale:1,duration:.2,ease:'power4.in'},s+.45)
+    .to(r,{borderColor:'#C6F432',duration:.2},s+.5);
+  tl.to(S,{y:-34,duration:.12,yoyo:true,repeat:1},s+.45);});
+ tl.to('.chk',{scale:1.04,duration:1.2,ease:'sine.inOut'},19.0);
+ capOut(['#f1','#f2'],20.25);
+ tl.to('#s6',{opacity:0,duration:.25},20.25);
+
+ // ---------- S7 until pass 20.5-24
+ show('#s7',20.5);
+ capIn(['#g1c','#g2c'],20.55);
+ tl.fromTo('#inp7',{y:80,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},20.5);
+ tl.fromTo('#tb',{width:'0%'},{width:'45%',duration:.5,ease:'power2.out'},21.4);
+ tl.to('#tb',{width:'100%',backgroundColor:'#C6F432',duration:.9,ease:'power1.inOut'},22.2);
+ tl.to('#tl1',{opacity:0,duration:.15},22.85).fromTo('#tl2',{opacity:0,scale:1.5},{opacity:1,scale:1,duration:.3,ease:'back.out(3)'},22.9);
+ hop(23.0,2,55);
+ capOut(['#g1c','#g2c'],23.75);
+ tl.to('#s7',{opacity:0,duration:.25},23.75);
+
+ // ---------- S8 receipt 24-27
+ show('#s8',24.0);
+ prop('#p_magnifier',24.2,26.8);
+ capIn(['#h81','#h82'],24.05);
+ tl.fromTo('#rcpt',{y:-500,opacity:0,rotation:-4},{y:0,opacity:1,rotation:-1.5,duration:.55,ease:'back.out(1.4)'},24.1);
+ tl.fromTo('#rcpt .rl',{opacity:0,x:-40},{opacity:1,x:0,duration:.25,stagger:.25},24.6);
+ tl.fromTo('#st8',{scale:2.6,opacity:0},{scale:1,opacity:1,duration:.25,ease:'power4.in'},25.6);
+ tl.to('#cam',{x:12,duration:.04,yoyo:true,repeat:5},25.85);
+ capOut(['#h81','#h82'],26.75);
+ tl.to('#s8',{opacity:0,duration:.25},26.75);
+
+ // ---------- S9 /clear 27-30.5
+ show('#s9',27.0);
+ moveSl(-200,27.0,.3);
+ prop('#p_sign',27.3,29.5);
+ capIn(['#i1','#i2'],27.05);
+ tl.fromTo('#t9',{opacity:0,y:60},{opacity:1,y:0,duration:.3},27.1);
+ tl.fromTo('#tr1',{scale:.3,opacity:0},{scale:1,opacity:1,duration:.25,ease:'back.out(3)'},27.4)
+   .fromTo('#tr2',{scale:.3,opacity:0},{scale:1,opacity:1,duration:.25,ease:'back.out(3)'},27.95);
+ tl.to(S,{rotation:-8,duration:.1,yoyo:true,repeat:3},27.95);
+ tl.fromTo('#wipe',{scaleX:0,transformOrigin:'0% 50%'},{scaleX:1,duration:.35,ease:'power2.in'},29.5).to('#wipe',{scaleX:0,transformOrigin:'100% 50%',duration:.35,ease:'power2.out'},29.85);
+ tl.to(['#tr1','#tr2'],{opacity:0,duration:.2},29.6);
+ tl.set('#ty9',{opacity:0},29.8);
+ tl.fromTo('#fresh',{opacity:0,y:30},{opacity:1,y:0,duration:.3},29.9);
+ capOut(['#i1','#i2'],30.25);
+ tl.to('#s9',{opacity:0,duration:.25},30.25);
+
+ // ---------- S10 recap 30.5-34
+ show('#s10',30.5);
+ moveSl(0,30.5,.5);
+ capIn(['#j1','#j2'],30.55);
+ ['#w1','#w2','#w3','#w4'].forEach((w,k)=>tl.fromTo(w,{scale:.5,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(2.5)'},30.75+k*.2));
+ tl.fromTo('#save',{scale:0,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(3)'},31.7);
+ tl.fromTo('#cur',{x:200,y:200,opacity:0},{x:0,y:0,opacity:1,duration:.5,ease:'power2.out'},31.9);
+ tl.to('#cur',{x:-60,y:-90,duration:.3,ease:'power2.inOut'},32.4);
+ tl.to('#save',{scale:.88,background:'#2C3A12',borderColor:'#C6F432',duration:.1,yoyo:true,repeat:1},32.75);
+ tl.to('#save',{borderColor:'#C6F432',duration:.1},32.95);
+ hop(32.8,2,60);
+ tl.to('#cam',{scale:1.06,duration:1.0,ease:'power1.in'},33.0);
+
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>
