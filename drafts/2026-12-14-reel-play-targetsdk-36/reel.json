@@ -1,0 +1,5 @@
+{"slug": "play-targetsdk-36",
+ "source": ["Google Play Console 고객센터 '타깃 API 수준 요구사항'(answer/11926878), Android Developers 'Meet Google Play's target API level requirement'", "2026-12-14 확인"],
+ "hook": {"lines": ["구글 플레이에 앱 올릴 때", "targetSdk 36부터 받아요"]},
+ "scenes": [[0, "구글 플레이에 앱 올릴 때 / targetSdk 36부터 받아요 (build.gradle 창, 통과 도장)"], [3.2, "새 앱·업데이트는 API 36 이상만 받아요 / Android 16 = API 36 / 2026년 8월 31일부터"], [6.4, "확인할 곳은 Gradle 파일의 숫자 / targetSdk = 36 타자 / 올리고 나서 바뀐 동작도 점검"], [9.6, "기존 앱이 35 미만이면 새 폰에선 안 보여요 / 예전·새 안드로이드 폰 비교 / 처음 찾는 사용자 기준"], [13.0, "이미 받은 사람은 계속 쓸 수 있어요 / 설치한 폰, OK 도장"], [15.8, "워치·자동차는 35, TV·XR은 34부터 / 새 앱·업데이트 기준 카드 4장"], [19.0, "경고는 Play Console 정책 상태에 떠요 / 설명용 화면"], [22.4, "연장 기한 11월 1일도 이미 지났어요 / 일력 취소선"], [25.6, "출시 전 targetSdk 저장해 두고 확인해요 / 체크리스트 36·35·정책 상태"]],
+ "music": {"mood": "bright", "seed": "play-targetsdk-36"}}
