@@ -1,0 +1,74 @@
+{
+ "engine": "typecast",
+ "voice_id": "tc_68257f68bc6e3c161ab5078d",
+ "voice": "필재",
+ "tempo": 1.1,
+ "duration": 29.6,
+ "lines": [
+  {
+   "i": 0,
+   "start": 0.12,
+   "len": 2.62,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 1,
+   "start": 3.68,
+   "len": 2.91,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 2,
+   "start": 6.88,
+   "len": 3.08,
+   "speedup": 1.08,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 3,
+   "start": 10.08,
+   "len": 3.07,
+   "speedup": 1.12,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 4,
+   "start": 13.28,
+   "len": 2.13,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 5,
+   "start": 15.88,
+   "len": 2.82,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 6,
+   "start": 19.08,
+   "len": 2.3,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 7,
+   "start": 22.08,
+   "len": 2.48,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 8,
+   "start": 25.88,
+   "len": 2.52,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  }
+ ],
+ "max_overflow_sec": 0.0,
+ "chars": 221
+}
