@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#14161F;--paper:#F5F2EA;--line:#2B2F3F;--gem:#7B93FF;--cla:#E58A5A;--hi:#FFD45C;--red:#FF5E57;--green:#4FD08A}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--ink);font-family:P;color:#F4F2EC}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+.bg{position:absolute;inset:0;background:radial-gradient(60% 34% at 50% 52%,rgba(123,147,255,.16),transparent 72%),linear-gradient(#171A26,#12141C)}
+.bg2{position:absolute;inset:0;background:radial-gradient(60% 34% at 50% 52%,rgba(229,138,90,.20),transparent 72%),linear-gradient(#1D1720,#14121A);opacity:0}
+.bg3{position:absolute;inset:0;background:radial-gradient(50% 30% at 50% 50%,rgba(255,94,87,.22),transparent 72%),#0C0B10;opacity:0}
+.grid{position:absolute;inset:0;opacity:.6;background-image:linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);background-size:54px 54px}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.tabs{position:absolute;right:130px;top:140px;display:flex;gap:12px}
+.tabs div{font-size:34px;font-weight:900;padding:8px 22px;border-radius:14px;border:4px solid rgba(255,255,255,.16);color:rgba(255,255,255,.4)}
+/* captions */
+.cap{position:absolute;left:40px;right:40px;top:262px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.16;font-size:96px;white-space:nowrap}
+.cap.hook{font-size:90px}
+.cap .l{display:block;overflow:hidden;padding:4px 0}
+.cap .l>span{display:inline-block}
+.cap em{font-style:normal;color:var(--hi)}
+.sc{position:absolute;inset:0;opacity:0}
+.demo{position:absolute;font-size:30px;font-weight:800;color:rgba(255,255,255,.45);letter-spacing:0}
+.src{position:absolute;left:60px;right:140px;top:1500px;text-align:center;font-size:28px;font-weight:700;color:rgba(255,255,255,.42);line-height:1.32}
+/* generic cards */
+.card{position:absolute;background:var(--paper);color:var(--ink);border-radius:34px;box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.lbl{position:absolute;font-size:44px;font-weight:900;padding:8px 26px;border-radius:14px}
+/* hook split */
+#hL{left:70px;top:640px;width:440px;height:540px;padding:44px 40px}
+#hR{left:570px;top:640px;width:440px;height:540px;padding:40px}
+.bub{background:#E3DED3;border-radius:26px;padding:30px 28px}
+.bub i{display:block;height:20px;border-radius:10px;background:#B9B2A4;margin:16px 0}
+.dk{position:absolute;width:330px;height:200px;border-radius:18px;background:#fff;border:5px solid var(--ink);overflow:hidden}
+.dk .t{position:absolute;left:0;right:0;top:0;height:54px;background:var(--gem)}
+.dk .im{position:absolute;right:22px;bottom:22px;width:120px;height:90px;border-radius:12px;background:#CFE0B8}
+.dk .ln{position:absolute;left:22px;height:16px;border-radius:8px;background:#C8C2B6}
+.ext{position:absolute;font-size:44px;font-weight:900;color:#fff;background:var(--cla);padding:6px 22px;border-radius:14px}
+#strike{position:absolute;left:90px;top:900px;width:0;height:14px;border-radius:7px;background:var(--red);transform:rotate(-12deg);transform-origin:0 50%}
+/* input bar */
+.inp{position:absolute;left:90px;width:900px;background:var(--paper);color:var(--ink);border-radius:40px;padding:34px 40px;box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.inp .ph{font-size:44px;font-weight:800;color:#8C8577;height:60px;white-space:nowrap;overflow:hidden}
+.inp .ph b{color:var(--ink)}
+.chips{display:flex;gap:18px;margin-top:26px}
+.chip{font-size:38px;font-weight:900;padding:10px 26px;border-radius:30px;border:4px solid #CFC8BA;color:#5E584D;background:#fff}
+#cvs.on{background:var(--gem);border-color:var(--gem);color:#fff}
+.cur{position:absolute;width:64px;height:80px;opacity:0}
+.attach{display:inline-flex;align-items:center;gap:14px;font-size:38px;font-weight:900;background:#E9E4DA;border-radius:16px;padding:10px 22px;margin-bottom:20px}
+.attach i{display:inline-block;width:30px;height:38px;background:var(--gem);border-radius:4px}
+.sl{position:absolute;width:360px;height:220px;border-radius:20px;background:#fff;border:5px solid var(--ink);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.sl .t{position:absolute;left:0;right:0;top:0;height:58px;background:var(--gem)}
+.sl .ln{position:absolute;left:24px;height:16px;border-radius:8px;background:#C8C2B6}
+.sl .im{position:absolute;right:24px;bottom:24px;width:130px;height:96px;border-radius:12px}
+.note{position:absolute;left:60px;right:60px;text-align:center;font-size:40px;font-weight:800;color:rgba(255,255,255,.75)}
+/* menu */
+.menu{position:absolute;left:330px;top:640px;width:620px;padding:22px;border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.menu .hd{font-size:38px;font-weight:900;color:#7A7366;padding:6px 18px 16px}
+.mi{font-size:46px;font-weight:900;padding:20px 22px;border-radius:18px}
+.mi.sel{background:#E2E7FF}
+.win{position:absolute;left:110px;top:640px;width:860px;height:560px;border-radius:30px;background:var(--paper);color:var(--ink);overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.5);opacity:0}
+.win .bar{height:96px;background:#FFC93C;display:flex;align-items:center;padding:0 36px;font-size:44px;font-weight:900}
+.win .sl{left:80px;top:150px;width:700px;height:300px;box-shadow:none}
+.tagc{position:absolute;font-size:40px;font-weight:900;padding:12px 26px;border-radius:16px;background:var(--ink);color:#fff;opacity:0}
+/* settings */
+.set{position:absolute;left:90px;top:640px;width:900px;border-radius:34px;background:var(--paper);color:var(--ink);padding:36px 40px;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.set .path{font-size:40px;font-weight:900;color:#7A7366}
+.set .path b{color:var(--ink)}
+.set .rw{display:flex;align-items:center;gap:24px;margin-top:30px;padding:30px;border-radius:24px;background:#fff;border:4px solid #E1DACC}
+.set .rw .tx{font-size:42px;font-weight:900;line-height:1.2}
+.set .rw .tx span{display:block;font-size:34px;font-weight:800;color:#8C8577;margin-top:6px}
+.sw{margin-left:auto;flex:none;width:130px;height:72px;border-radius:36px;background:#C9C2B4;position:relative}
+.sw b{position:absolute;left:8px;top:8px;width:56px;height:56px;border-radius:50%;background:#fff}
+/* plans + files */
+.plans{position:absolute;left:70px;right:70px;top:640px;display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.plans div{font-size:42px;font-weight:900;padding:14px 30px;border-radius:18px;background:#262A38;border:4px solid #3A3F52;opacity:0}
+.plans div.f{background:var(--hi);color:var(--ink);border-color:var(--hi)}
+.files{position:absolute;left:90px;right:90px;top:880px;display:flex;justify-content:space-between}
+.fi{width:196px;height:250px;border-radius:22px;background:var(--paper);color:var(--ink);position:relative;opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.fi .ear{position:absolute;right:0;top:0;width:52px;height:52px;background:#D8D1C3;border-bottom-left-radius:16px}
+.fi b{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:44px;font-weight:900;color:#fff;margin:0 22px;border-radius:12px;padding:6px 0}
+/* chat file */
+.chat{position:absolute;left:90px;top:640px;width:900px;height:560px;border-radius:34px;background:var(--paper);color:var(--ink);padding:40px;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.fc{display:flex;align-items:center;gap:26px;padding:30px;border-radius:26px;background:#fff;border:4px solid #E1DACC}
+.fc .ic{width:90px;height:110px;border-radius:12px;background:var(--cla);flex:none;position:relative}
+.fc .ic:after{content:"";position:absolute;right:0;top:0;width:30px;height:30px;background:#F4C5AA;border-bottom-left-radius:10px}
+.fc .nm{font-size:46px;font-weight:900}
+.fc .nm span{display:block;font-size:34px;color:#8C8577;font-weight:800;margin-top:4px}
+.btns{display:flex;gap:22px;margin-top:40px}
+.btn{flex:1;text-align:center;font-size:42px;font-weight:900;padding:26px 0;border-radius:22px;border:5px solid var(--ink)}
+.btn.p{background:var(--ink);color:#fff}
+#dl{position:absolute;left:240px;top:1150px;width:80px;height:80px;opacity:0}
+/* caution */
+.big{position:absolute;left:0;right:0;top:640px;text-align:center}
+.big .n{font-size:230px;font-weight:900;letter-spacing:-8px;line-height:1;color:var(--hi)}
+.big .u{font-size:50px;font-weight:900;color:rgba(255,255,255,.8);margin-top:6px}
+.gauge{position:absolute;left:160px;right:160px;top:1050px;height:150px}
+.gauge .t{font-size:42px;font-weight:900;margin-bottom:18px;text-align:center}
+.gauge .tr{height:44px;border-radius:22px;background:#2A2733;overflow:hidden;position:relative}
+.gauge .tr b{position:absolute;left:0;top:0;bottom:0;border-radius:22px}
+.gauge .k{display:flex;justify-content:space-between;font-size:34px;font-weight:800;color:rgba(255,255,255,.6);margin-top:12px}
+/* notice */
+.ntc{position:absolute;left:90px;top:640px;width:900px;border-radius:34px;background:var(--paper);color:var(--ink);padding:40px;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.ntc .hd{font-size:38px;font-weight:900;color:#7A7366}
+.ntc .r{font-size:46px;font-weight:900;padding:24px 0;border-bottom:4px solid #E1DACC;display:flex;align-items:center;gap:20px}
+.ntc .r:last-child{border-bottom:0}
+.ntc .r i{width:26px;height:26px;border-radius:50%;background:var(--gem);flex:none}
+.ntc .q{font-size:36px;font-weight:800;color:#8C8577;margin-top:14px}
+/* end */
+.chk{position:absolute;left:90px;right:90px;top:640px}
+.chk .r{display:flex;align-items:center;gap:28px;padding:26px 34px;margin-bottom:26px;border-radius:30px;background:var(--paper);color:var(--ink);opacity:0}
+.chk .bx{width:60px;height:60px;border-radius:16px;background:#E1DACC;position:relative;flex:none}
+.chk .bx svg{position:absolute;inset:6px;opacity:0}
+.chk .t{font-size:46px;font-weight:900;line-height:1.2}
+.chk .t span{display:block;font-size:36px;font-weight:800;color:#6E6759}
+.save{position:absolute;left:390px;top:1060px;width:300px;height:110px;border-radius:30px;background:var(--hi);color:var(--ink);font-size:48px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:18px;opacity:0}
+.save svg{width:44px;height:52px}
+/* stage */
+.floor{position:absolute;left:160px;right:160px;top:1488px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
+#sbox{position:absolute;left:432px;top:1290px;width:216px;height:189px;transform-origin:50% 100%}
+#sbox img.m{position:absolute;inset:0;width:216px;height:189px;image-rendering:pixelated;opacity:0}
+#sbox img.m.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+.shadow{position:absolute;left:450px;top:1468px;width:180px;height:24px;border-radius:50%;background:rgba(0,0,0,.5)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31.6" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="bg2" id="bg2"></div><div class="bg3" id="bg3"></div><div class="grid"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="tabs"><div id="tg">제미나이</div><div id="tc">클로드</div></div>
+
+ <!-- S0 hook 0-3.4 -->
+ <div class="sc" id="s0" style="opacity:1">
+  <div class="cap hook"><span class="l"><span id="h1">제미나이·클로드한테 PPT,</span></span><span class="l"><span id="h2">글 말고 <em>파일</em>로 받아요</span></span></div>
+  <div class="card" id="hL"><div class="bub"><i style="width:80%"></i><i style="width:95%"></i><i style="width:60%"></i><i style="width:88%"></i><i style="width:70%"></i><i style="width:92%"></i><i style="width:50%"></i></div></div>
+  <div class="lbl" id="lL" style="left:200px;top:1210px;background:#3A3F52;color:#C9C5BD">글 답변</div>
+  <div class="card" id="hR">
+   <div class="dk" style="left:66px;top:150px;transform:rotate(6deg)"><div class="t"></div></div>
+   <div class="dk" style="left:40px;top:100px;transform:rotate(-3deg)"><div class="t" style="background:var(--cla)"></div><div class="ln" style="top:90px;width:140px"></div></div>
+   <div class="dk" style="left:20px;top:60px"><div class="t"></div><div class="ln" style="top:84px;width:150px"></div><div class="ln" style="top:116px;width:110px"></div><div class="im"></div></div>
+   <div class="ext" style="left:110px;top:380px">.pptx</div>
+  </div>
+  <div class="lbl" id="lR" style="left:680px;top:1210px;background:var(--hi);color:var(--ink)">슬라이드 파일</div>
+  <div id="strike"></div>
+ </div>
+
+ <!-- S1 Canvas 3.4-6.4 -->
+ <div class="sc" id="s1">
+  <div class="cap"><span class="l"><span id="a1">제미나이는 먼저</span></span><span class="l"><span id="a2"><em>Canvas</em>부터 골라요</span></span></div>
+  <div class="inp" id="inp1" style="top:720px"><div class="ph">메시지 입력</div><div class="chips"><div class="chip">＋</div><div class="chip" id="cvs">Canvas</div><div class="chip">Deep Research</div></div></div>
+  <div class="note" style="top:1060px" id="n1">입력창 아래 도구 줄에서 골라요</div>
+  <div class="demo" style="left:96px;top:660px">설명용 화면</div>
+ </div>
+
+ <!-- S2 prompt + slides 6.4-9.4 -->
+ <div class="sc" id="s2">
+  <div class="cap"><span class="l"><span id="b1">주제나 자료 파일을 주면</span></span><span class="l"><span id="b2"><em>슬라이드</em>로 만들어요</span></span></div>
+  <div class="inp" id="inp2" style="top:620px;padding:30px 40px"><div class="attach" id="att"><i></i>회의 자료</div><div class="ph"><b id="typ"></b></div></div>
+  <div class="sl" id="sl1" style="left:90px;top:930px"><div class="t"></div><div class="ln" style="top:84px;width:170px"></div><div class="ln" style="top:116px;width:120px"></div><div class="im" style="background:#CFE0B8"></div></div>
+  <div class="sl" id="sl2" style="left:360px;top:960px"><div class="t" style="background:var(--cla)"></div><div class="ln" style="top:84px;width:150px"></div><div class="im" style="background:#F3D9A4"></div></div>
+  <div class="sl" id="sl3" style="left:630px;top:930px"><div class="t"></div><div class="ln" style="top:84px;width:190px"></div><div class="ln" style="top:116px;width:90px"></div><div class="im" style="background:#C9D6FF"></div></div>
+  <div class="note" style="top:1222px" id="n2">테마와 이미지까지 넣어 줘요</div>
+ </div>
+
+ <!-- S3 export 9.4-12.4 -->
+ <div class="sc" id="s3">
+  <div class="cap"><span class="l"><span id="c1">다 되면 내보내기에서</span></span><span class="l"><span id="c2"><em>Export to Slides</em></span></span></div>
+  <div class="menu" id="menu"><div class="hd">Share &amp; export</div><div class="mi sel" id="mi1">Export to Slides</div><div class="mi">PDF로 내보내기</div></div>
+  <div class="demo" style="left:340px;top:590px">설명용 화면</div>
+  <div class="win" id="win"><div class="bar">Google Slides</div><div class="sl"><div class="t"></div><div class="ln" style="top:100px;width:300px"></div><div class="ln" style="top:140px;width:200px"></div><div class="im" style="width:220px;height:150px;background:#CFE0B8"></div></div></div>
+  <div class="tagc" id="tg1" style="left:150px;top:1100px">이어서 고치기</div>
+  <div class="tagc" id="tg2" style="left:560px;top:1100px">같이 편집하기</div>
+ </div>
+
+ <!-- S4 Claude setting 12.4-15.4 -->
+ <div class="sc" id="s4">
+  <div class="cap"><span class="l"><span id="d1">클로드는 이 설정만</span></span><span class="l"><span id="d2"><em>켜져</em> 있으면 돼요</span></span></div>
+  <div class="set" id="set"><div class="path">Settings › <b>Capabilities</b></div>
+   <div class="rw"><div class="tx">Code execution<br>and file creation<span>새 화면 이름: Create and edit files</span></div><div class="sw" id="sw"><b id="swb"></b></div></div></div>
+  <div class="note" style="top:1010px" id="n4">개인 요금제는 처음부터 켜져 있어요</div>
+ </div>
+
+ <!-- S5 plans/files 15.4-18.6 -->
+ <div class="sc" id="s5">
+  <div class="cap"><span class="l"><span id="e1"><em>무료</em> 요금제도</span></span><span class="l"><span id="e2">PPT 파일을 받아요</span></span></div>
+  <div class="plans"><div class="f" id="pf">Free</div><div>Pro</div><div>Max</div><div>Ultra</div><div>Team</div><div>Enterprise</div></div>
+  <div class="files">
+   <div class="fi" id="f1"><div class="ear"></div><b style="background:#E58A5A">PPT</b></div>
+   <div class="fi" id="f2"><div class="ear"></div><b style="background:#3FAE6E">엑셀</b></div>
+   <div class="fi" id="f3"><div class="ear"></div><b style="background:#5C7CFF">워드</b></div>
+   <div class="fi" id="f4"><div class="ear"></div><b style="background:#E0524C">PDF</b></div>
+  </div>
+ </div>
+
+ <!-- S6 download 18.6-21.6 -->
+ <div class="sc" id="s6">
+  <div class="cap"><span class="l"><span id="g1">대화창에서 바로 받거나</span></span><span class="l"><span id="g2"><em>구글 드라이브</em>에 저장해요</span></span></div>
+  <div class="chat" id="chat">
+   <div class="fc"><div class="ic"></div><div class="nm">발표 자료.pptx<span>클로드가 만든 파일</span></div></div>
+   <div class="btns"><div class="btn p" id="bdl">내려받기</div><div class="btn" id="bdr">드라이브에 저장</div></div>
+   <div class="demo" style="left:40px;bottom:30px;color:#8C8577">설명용 화면</div>
+  </div>
+ </div>
+
+ <!-- S7 caution 21.6-24.8 -->
+ <div class="sc" id="s7">
+  <div class="cap"><span class="l"><span id="k1">파일은 하나에 <em>30MB</em>까지</span></span><span class="l"><span id="k2">사용량도 더 많이 들어요</span></span></div>
+  <div class="big" id="big"><div class="n" id="num">0MB</div><div class="u">올리고 받는 파일 하나당</div></div>
+  <div class="gauge" id="gauge"><div class="t">파일 만들기는 보통 대화보다 많이 써요</div><div class="tr"><b id="gn" style="width:0;background:#8C8A95"></b></div><div class="k"><span>사용 한도</span><span id="gk">보통 대화</span></div></div>
+ </div>
+
+ <!-- S8 gemini plans 24.8-28 -->
+ <div class="sc" id="s8">
+  <div class="cap"><span class="l"><span id="m1">제미나이 슬라이드는</span></span><span class="l"><span id="m2">내 요금제가 <em>대상</em>인지 봐요</span></span></div>
+  <div class="ntc" id="ntc"><div class="hd">구글 공지(2025-10-28)에 적힌 대상</div>
+   <div class="r" id="q1"><i></i>Google AI Pro·Ultra 구독</div>
+   <div class="r" id="q2"><i></i>회사·학교 Workspace 계정</div>
+   <div class="q" id="q3">웹(gemini.google.com)에서 먼저 열렸어요</div></div>
+ </div>
+
+ <!-- S9 end 28-31.6 -->
+ <div class="sc" id="s9">
+  <div class="cap"><span class="l"><span id="z1">PPT <em>파일</em> 받는 법,</span></span><span class="l"><span id="z2">저장해 두세요</span></span></div>
+  <div class="chk">
+   <div class="r" id="r1"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#2FA866"/></svg></div><div class="t">제미나이<span>Canvas → Export to Slides</span></div></div>
+   <div class="r" id="r2"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#2FA866"/></svg></div><div class="t">클로드<span>설정 확인 → 내려받기</span></div></div>
+  </div>
+  <div class="save" id="save"><svg viewBox="0 0 6 7" shape-rendering="crispEdges"><path d="M0 0h6v7L3 5 0 7z" fill="#14161F"/></svg>저장</div>
+ </div>
+
+ <!-- cursor -->
+ <svg class="cur" id="cur" viewBox="0 0 8 10" shape-rendering="crispEdges"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1H4v1h1v2H4V9H3V8H2v1H1v1H0z" fill="#14161F"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1H4v1H3V8H2v1H1z" fill="#fff"/></svg>
+ <svg id="dl" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M3 0h2v4h2v1H6v1H5v1H3V6H2V5H1V4h2z" fill="#FFD45C"/></svg>
+
+ <div class="src">출처: Gemini 앱 도움말 'Canvas'·Workspace 업데이트(2025-10-28)<br>Claude 고객센터 '파일 만들고 고치기' · 2026-12-16 확인</div>
+
+ <div class="floor"></div>
+ <div class="shadow" id="shadow"></div>
+ <div id="sbox">
+  <img class="m on" id="m_base" src="slime/base.png"><img class="m" id="m_glint" src="slime/glint.png"><img class="m" id="m_think" src="slime/think.png"><img class="m" id="m_excited" src="slime/excited.png"><img class="m" id="m_smile" src="slime/smile.png"><img class="m" id="m_wink" src="slime/wink.png"><img class="m" id="m_star" src="slime/star.png"><img class="m" id="m_proud" src="slime/proud.png"><img class="m" id="m_serious" src="slime/serious.png"><img class="m" id="m_doubt" src="slime/doubt.png">
+  <img class="prop" id="p_hat" src="props/hat.png"><img class="prop" id="p_sign" src="props/sign.png"><img class="prop" id="p_mag" src="props/magnifier.png">
+ </div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+
+<script>
+(function(){
+ const D=31.6;
+ const tl=gsap.timeline({paused:true});
+ const moodAt=[[0,'base'],[1.6,'glint'],[3.4,'think'],[7.9,'excited'],[10.9,'smile'],[12.4,'wink'],[15.6,'star'],[19.7,'proud'],[21.6,'serious'],[24.8,'doubt'],[28.0,'base']];
+ const propAt=[[0,''],[12.6,'hat'],[15.4,''],[21.7,'sign'],[24.8,'mag'],[28.0,'']];
+ const tabAt=[[0,''],[3.4,'g'],[12.4,'c'],[24.8,'g'],[28.0,'']];
+ const pick=(arr,t)=>{let m=arr[0][1];for(const [s,k] of arr) if(t>=s) m=k;return m;};
+ const ms=[...document.querySelectorAll('#sbox img.m')], ps=[...document.querySelectorAll('#sbox img.prop')];
+ const tg=document.getElementById('tg'), tc=document.getElementById('tc');
+ const setAt=t=>{
+  const m=pick(moodAt,t); ms.forEach(i=>i.classList.toggle('on',i.id==='m_'+m));
+  const p=pick(propAt,t); ps.forEach(i=>{i.style.opacity=(i.id==='p_'+p)?1:0;});
+  document.getElementById('cvs').classList.toggle('on',t>=4.82);
+  document.getElementById('gk').textContent=t>=23.65?'파일 만들기':'보통 대화';
+  const a=pick(tabAt,t);
+  tg.style.cssText=a==='g'?'background:#7B93FF;border-color:#7B93FF;color:#fff':'';
+  tc.style.cssText=a==='c'?'background:#E58A5A;border-color:#E58A5A;color:#fff':'';
+ };
+ const clock={t:0};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>setAt(clock.t)},0);
+
+ const S='#sbox',SH='#shadow';
+ const hop=(t,n,h=60,d=.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+  tl.to(S,{y:'-='+h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+    .to(S,{y:'+='+h,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+    .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+    .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+    .to(SH,{scale:.7,opacity:.5,duration:d*.45},s).to(SH,{scale:1,opacity:1,duration:d*.4},s+d*.45);}};
+ const squash=t=>tl.to(S,{scaleY:.82,scaleX:1.14,duration:.08},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.08);
+ const capIn=(ids,t,gap=.4)=>ids.forEach((id,k)=>tl.from(id,{yPercent:110,duration:.4,ease:'power3.out'},t+k*gap));
+ const scene=(id,a,b)=>{tl.set(id,{opacity:1},a);tl.to(id,{opacity:0,y:-30,duration:.25,ease:'power2.in'},b-.25);};
+ const cur=(t,x,y,x2,y2,d=.5)=>tl.fromTo('#cur',{x,y,opacity:1},{x:x2,y:y2,duration:d,ease:'power2.inOut',immediateRender:false},t);
+ const click=t=>tl.to('#cur',{scale:.8,duration:.08,yoyo:true,repeat:1},t);
+ const curOff=t=>tl.to('#cur',{opacity:0,duration:.15},t);
+
+ // ---- S0 hook 0-3.4 (visuals present at frame 0)
+ tl.set(S,{y:0}).set(SH,{opacity:1});
+ capIn(['#h1','#h2'],0.05,.45);
+ tl.from('#hL',{rotation:-2,duration:.6,ease:'power2.out'},0).from('#hR',{rotation:2,duration:.6,ease:'power2.out'},0);
+ tl.to('#strike',{width:440,duration:.3,ease:'power3.out'},1.5);
+ tl.to('#hL',{filter:'grayscale(1) brightness(.55)',duration:.3},1.55);
+ tl.to('#hR',{scale:1.06,duration:.35,ease:'back.out(2.5)'},1.6).to('#hR',{boxShadow:'0 0 80px rgba(255,212,92,.55)',duration:.3},1.6);
+ tl.from('#lR',{scale:0,duration:.35,ease:'back.out(2.5)'},1.7);
+ hop(1.0,1,50); squash(1.65); hop(2.4,2,40,.4);
+ scene('#s0',0,3.4);
+
+ // ---- S1 Canvas 3.4-6.4
+ scene('#s1',3.4,6.4);
+ capIn(['#a1','#a2'],3.42);
+ tl.from('#inp1',{y:160,opacity:0,duration:.4,ease:'back.out(1.4)'},3.4);
+ cur(4.1,700,1150,420,880,.6); click(4.75);
+ tl.fromTo('#cvs',{scale:1},{scale:1.15,duration:.12,yoyo:true,repeat:1},4.8);
+ tl.from('#n1',{opacity:0,y:20,duration:.3},5.0);
+ curOff(5.6);
+ tl.to(S,{x:-260,duration:.45,ease:'power2.inOut'},3.6).to(SH,{x:-260,duration:.45,ease:'power2.inOut'},3.6);
+ hop(5.1,2,40,.42);
+
+ // ---- S2 prompt + slides 6.4-9.4
+ scene('#s2',6.4,9.4);
+ capIn(['#b1','#b2'],6.42);
+ tl.from('#inp2',{y:120,opacity:0,duration:.35,ease:'back.out(1.4)'},6.4);
+ tl.from('#att',{scale:0,duration:.3,ease:'back.out(2.5)'},6.8);
+ const msg='신제품 소개 발표 자료 만들어 줘', ty={n:0};
+ tl.fromTo(ty,{n:0},{n:msg.length,duration:1.0,ease:'none',onUpdate:()=>{document.getElementById('typ').textContent=msg.slice(0,Math.round(ty.n));}},7.0);
+ [['#sl1',-8],['#sl2',3],['#sl3',9]].forEach(([id,r],k)=>tl.fromTo(id,{y:300,opacity:0,rotation:0},{y:0,opacity:1,rotation:r,duration:.45,ease:'back.out(1.6)'},8.0+k*.14));
+ tl.from('#n2',{opacity:0,y:20,duration:.3},8.5);
+ tl.to(S,{x:0,duration:.4,ease:'power2.inOut'},7.6).to(SH,{x:0,duration:.4,ease:'power2.inOut'},7.6);
+ squash(8.0); hop(8.3,2,55,.45);
+
+ // ---- S3 export 9.4-12.4
+ scene('#s3',9.4,12.4);
+ capIn(['#c1','#c2'],9.42);
+ tl.from('#menu',{scale:.6,opacity:0,transformOrigin:'90% 0%',duration:.35,ease:'back.out(1.8)'},9.4);
+ cur(9.9,980,1150,560,800,.5); click(10.5);
+ tl.to('#menu',{scale:.3,opacity:0,duration:.25,ease:'power2.in'},10.75); curOff(10.75);
+ tl.fromTo('#win',{x:400,opacity:0,rotation:5},{x:0,opacity:1,rotation:0,duration:.45,ease:'power3.out'},10.9);
+ tl.fromTo('#tg1',{y:40,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},11.4).fromTo('#tg2',{y:40,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},11.6);
+ hop(11.0,2,50,.42);
+
+ // ---- S4 Claude setting 12.4-15.4
+ tl.to('#bg2',{opacity:1,duration:.4},12.4);
+ scene('#s4',12.4,15.4);
+ capIn(['#d1','#d2'],12.42);
+ tl.from('#set',{y:160,opacity:0,duration:.4,ease:'back.out(1.4)'},12.4);
+ cur(13.0,300,1200,880,880,.55); click(13.6);
+ tl.fromTo('#swb',{x:0},{x:58,duration:.2,ease:'power2.out'},13.65).fromTo('#sw',{backgroundColor:'#C9C2B4'},{backgroundColor:'#2FA866',duration:.2},13.65);
+ curOff(14.0);
+ tl.from('#n4',{opacity:0,y:20,duration:.3},14.0);
+ tl.fromTo('#p_hat',{y:-40},{y:0,duration:.25,ease:'bounce.out'},12.6);
+ hop(14.2,2,45,.45);
+
+ // ---- S5 plans/files 15.4-18.6
+ scene('#s5',15.4,18.6);
+ capIn(['#e1','#e2'],15.42);
+ document.querySelectorAll('.plans div').forEach((el,k)=>tl.fromTo(el,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.25,ease:'back.out(2.5)'},15.6+k*.08));
+ tl.to('#pf',{scale:1.15,duration:.2,yoyo:true,repeat:1},16.2);
+ ['#f1','#f2','#f3','#f4'].forEach((id,k)=>tl.fromTo(id,{y:-260,opacity:0,rotation:k%2?8:-8},{y:0,opacity:1,rotation:0,duration:.4,ease:'bounce.out'},16.5+k*.22));
+ squash(15.6); hop(17.5,2,60,.45);
+
+ // ---- S6 download 18.6-21.6
+ scene('#s6',18.6,21.6);
+ tl.to('#bg2',{opacity:.5,duration:.3},18.6);
+ capIn(['#g1','#g2'],18.62);
+ tl.from('#chat',{y:160,opacity:0,duration:.45,ease:'back.out(1.4)'},18.7);
+ cur(19.1,700,1250,300,1010,.5); click(19.65);
+ tl.to('#bdl',{scale:.94,duration:.08,yoyo:true,repeat:1},19.65);
+ tl.fromTo('#dl',{y:-60,opacity:0},{y:120,opacity:1,duration:.5,ease:'power2.in'},19.75).to('#dl',{opacity:0,duration:.15},20.25);
+ tl.to('#cur',{x:690,y:1010,duration:.4,ease:'power2.inOut'},20.3); click(20.75);
+ tl.to('#bdr',{backgroundColor:'#FFD45C',duration:.2},20.8);
+ curOff(21.2);
+ hop(20.3,2,50,.42);
+
+ // ---- S7 caution 21.6-24.8 (dark inversion)
+ tl.to('#bg3',{opacity:1,duration:.3},21.6).to('#bg2',{opacity:0,duration:.3},21.6);
+ scene('#s7',21.6,24.8);
+ capIn(['#k1','#k2'],21.62,.9);
+ tl.fromTo('#big',{scale:.6,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(2)'},21.8);
+ const c={v:0}; tl.fromTo(c,{v:0},{v:30,duration:.9,ease:'power2.out',onUpdate:()=>{document.getElementById('num').textContent=Math.round(c.v)+'MB';}},21.85);
+ tl.to('#cam',{x:12,duration:.04,yoyo:true,repeat:5},22.75);
+ tl.fromTo('#gauge',{opacity:0,y:30},{opacity:1,y:0,duration:.3},22.6);
+ tl.fromTo('#gn',{width:'0%'},{width:'40%',duration:.5,ease:'power2.out'},22.9);
+ tl.to('#gn',{width:'82%',backgroundColor:'#FF5E57',duration:.6,ease:'power2.out'},23.6);
+ tl.fromTo('#p_sign',{y:-50},{y:0,duration:.3,ease:'bounce.out'},21.7);
+ hop(23.0,2,35,.45);
+
+ // ---- S8 gemini plans 24.8-28.0
+ tl.to('#bg3',{opacity:0,duration:.3},24.8);
+ scene('#s8',24.8,28.0);
+ capIn(['#m1','#m2'],24.82);
+ tl.from('#ntc',{y:160,opacity:0,duration:.45,ease:'back.out(1.4)'},24.9);
+ ['#q1','#q2','#q3'].forEach((id,k)=>tl.from(id,{x:-80,opacity:0,duration:.3,ease:'power3.out'},25.4+k*.45));
+ tl.to(S,{x:200,duration:.45,ease:'power2.inOut'},25.0).to(SH,{x:200,duration:.45,ease:'power2.inOut'},25.0);
+ tl.to(S,{rotation:-6,duration:.3,yoyo:true,repeat:3,ease:'sine.inOut'},26.2);
+
+ // ---- S9 end 28.0-31.6
+ tl.set('#s9',{opacity:1},28.0);
+ capIn(['#z1','#z2'],28.02);
+ tl.to(S,{x:0,duration:.4,ease:'power2.inOut'},28.0).to(SH,{x:0,duration:.4,ease:'power2.inOut'},28.0);
+ ['#r1','#r2'].forEach((id,k)=>{tl.fromTo(id,{x:-140,opacity:0},{x:0,opacity:1,duration:.35,ease:'power3.out'},28.2+k*.3)
+  .fromTo(id+' svg',{opacity:0,scale:2},{opacity:1,scale:1,duration:.2,ease:'power4.in'},28.6+k*.4);});
+ tl.fromTo('#save',{scale:.5,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(2.5)'},29.5);
+ cur(29.8,900,1400,560,1120,.45); click(30.3);
+ tl.to('#save',{scale:.9,duration:.08,yoyo:true,repeat:1},30.3).to('#save',{backgroundColor:'#4FD08A',duration:.2},30.35);
+ hop(28.5,3,60,.45);
+ tl.to('#cam',{scale:1.12,duration:.9,ease:'power2.in'},30.6);
+ tl.to('#flash',{opacity:0,duration:.01},D-.01);
+
+ tl.set('#cur',{opacity:0},0);
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>

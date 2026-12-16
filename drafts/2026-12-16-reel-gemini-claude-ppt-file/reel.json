@@ -1,0 +1,59 @@
+{
+ "slug": "gemini-claude-ppt-file",
+ "source": [
+  "Gemini 앱 도움말 'Create docs, apps & more with Canvas', Google Workspace 업데이트 'Generate presentations in the Gemini app'(2025-10-28), Claude 고객센터 'Create and edit files with Claude', Claude 블로그 'Claude can now create and edit files'",
+  "2026-12-16 확인"
+ ],
+ "hook": {
+  "lines": [
+   "제미나이·클로드한테 PPT,",
+   "글 말고 파일로 받아요"
+  ]
+ },
+ "scenes": [
+  [
+   0.0,
+   "훅: 글 답변(줄 그어짐) vs 슬라이드 파일(.pptx)"
+  ],
+  [
+   3.4,
+   "제미나이는 먼저 Canvas부터 골라요 / 입력창 아래 도구 줄에서 골라요"
+  ],
+  [
+   6.4,
+   "주제나 자료 파일을 주면 슬라이드로 만들어요 / 테마와 이미지까지"
+  ],
+  [
+   9.4,
+   "다 되면 내보내기에서 Export to Slides / 이어서 고치기·같이 편집하기"
+  ],
+  [
+   12.4,
+   "클로드는 이 설정만 켜져 있으면 돼요 / Settings › Capabilities › Code execution and file creation"
+  ],
+  [
+   15.4,
+   "무료 요금제도 PPT 파일을 받아요 / Free~Enterprise, PPT·엑셀·워드·PDF"
+  ],
+  [
+   18.6,
+   "대화창에서 바로 받거나 구글 드라이브에 저장해요"
+  ],
+  [
+   21.6,
+   "파일은 하나에 30MB까지 / 사용량도 더 많이 들어요"
+  ],
+  [
+   24.8,
+   "제미나이 슬라이드는 내 요금제가 대상인지 봐요 / AI Pro·Ultra, Workspace 계정"
+  ],
+  [
+   28.0,
+   "PPT 파일 받는 법, 저장해 두세요 / 체크리스트 2줄 + 저장 버튼"
+  ]
+ ],
+ "music": {
+  "mood": "bright",
+  "seed": "gemini-claude-ppt-file"
+ }
+}
