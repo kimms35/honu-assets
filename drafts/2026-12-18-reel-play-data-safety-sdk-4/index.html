@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--paper:#FFF4D6;--ink:#1D2236;--key:#0E9F7E;--red:#E5484D;--hi:#FFD23F;--mute:#7C7A8C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+.bg{position:absolute;inset:0;background:linear-gradient(175deg,#FFF7DF 0%,#FFEFC7 60%,#FBE3B0 100%)}
+.lines{position:absolute;inset:0;opacity:.55;background-image:linear-gradient(rgba(29,34,54,.07) 2px,transparent 2px);background-size:100% 56px}
+.margin{position:absolute;left:44px;top:0;bottom:0;width:3px;background:rgba(229,72,77,.35)}
+.brandbg{position:absolute;left:50px;top:138px;width:280px;height:56px;border-radius:14px;background:var(--ink)}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.src{position:absolute;right:64px;top:144px;font-size:34px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.7);border:3px solid rgba(29,34,54,.15);padding:4px 16px;border-radius:12px;letter-spacing:-1px}
+.cap{position:absolute;left:0;right:0;top:250px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14;font-size:88px}
+.cap .l{display:block;overflow:hidden;padding:6px 0}
+.cap .l span{display:inline-block}
+.k{color:var(--key)}.r{color:var(--red)}
+.cap .hl{background:linear-gradient(transparent 58%,var(--hi) 58%);padding:0 6px}
+/* sheet */
+.sheet{position:absolute;left:90px;top:590px;width:900px;height:600px;border-radius:34px;background:#fff;border:5px solid var(--ink);box-shadow:14px 16px 0 rgba(29,34,54,.9);overflow:hidden}
+.sh{height:96px;border-bottom:4px solid var(--ink);display:flex;align-items:center;gap:18px;padding:0 34px;background:#F2FBF7}
+.sh svg{width:52px;height:52px;shape-rendering:crispEdges}
+.sh b{font-size:46px;font-weight:900;letter-spacing:-1px}
+.sh i{font-style:normal;font-size:36px;font-weight:800;color:var(--mute);margin-left:auto}
+.pane{position:absolute;left:0;right:0;top:96px;bottom:0;opacity:0}
+/* rows */
+.row{position:absolute;left:34px;right:34px;height:104px;display:flex;align-items:center;gap:24px;border-bottom:3px dashed rgba(29,34,54,.15)}
+.box{width:58px;height:58px;border:5px solid var(--ink);border-radius:12px;position:relative;flex:none;background:#fff}
+.box svg{position:absolute;inset:4px;shape-rendering:crispEdges;opacity:0}
+.row .t{font-size:46px;font-weight:900;letter-spacing:-1px}
+.row .d{margin-left:auto;font-size:36px;font-weight:800;color:var(--key);opacity:0}
+.ad{position:absolute;left:640px;top:520px;width:170px;height:110px;border-radius:20px;background:var(--hi);border:5px solid var(--ink);font-size:56px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:8px 8px 0 var(--ink)}
+.note{position:absolute;left:34px;bottom:18px;font-size:34px;font-weight:800;color:var(--mute)}
+/* generic blocks */
+.blk{position:absolute;border:5px solid var(--ink);border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:46px;text-align:center;line-height:1.2}
+.stamp{position:absolute;font-weight:900;font-size:60px;padding:10px 26px;border:7px solid;border-radius:18px;letter-spacing:-1px;background:rgba(255,255,255,.85);opacity:0}
+.chip{position:absolute;font-size:40px;font-weight:900;padding:16px 26px;border-radius:999px;border:5px solid var(--ink);background:#fff;white-space:nowrap}
+.tg{position:absolute;left:40px;right:40px;height:120px;border-radius:24px;border:4px solid rgba(29,34,54,.2);display:flex;align-items:center;padding:0 30px;font-size:40px;font-weight:900}
+.sw{margin-left:auto;width:120px;height:64px;border-radius:32px;background:#D5D3DC;position:relative;flex:none}
+.sw b{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.crumb{position:absolute;left:40px;right:40px;top:40px;height:90px;border-radius:18px;background:#F4F3F8;font-family:P;font-size:38px;font-weight:800;display:flex;align-items:center;padding:0 26px;white-space:nowrap;overflow:hidden}
+.step{position:absolute;width:150px;height:150px;border-radius:24px;border:5px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:900;line-height:1.15;text-align:center}
+.step em{font-style:normal;font-size:44px;color:var(--mute)}
+.btn{position:absolute;padding:18px 40px;border-radius:18px;background:var(--key);color:#fff;font-size:44px;font-weight:900;border:5px solid var(--ink)}
+.search{position:absolute;left:40px;right:40px;top:44px;height:100px;border-radius:50px;border:5px solid var(--ink);display:flex;align-items:center;gap:20px;padding:0 34px;font-size:42px;font-weight:900}
+.search svg{width:48px;height:48px;shape-rendering:crispEdges;flex:none}
+.res{position:absolute;left:40px;right:40px;height:110px;border-radius:20px;background:#F2FBF7;border:4px solid var(--key);display:flex;align-items:center;padding:0 28px;font-size:38px;font-weight:900;opacity:0}
+.res span{margin-left:auto;color:var(--key)}
+.cursor{position:absolute;width:56px;height:56px;shape-rendering:crispEdges;opacity:0}
+/* slime */
+.floor{position:absolute;left:160px;right:160px;top:1552px;height:6px;border-radius:3px;background:rgba(29,34,54,.18)}
+.shadow{position:absolute;left:440px;top:1540px;width:200px;height:26px;border-radius:50%;background:rgba(29,34,54,.25)}
+#slime{position:absolute;left:412px;top:1326px;width:256px;height:224px;transform-origin:50% 100%}
+#slime img.m{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.m.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+.prop.on{opacity:1}
+.save{position:absolute;left:470px;top:930px;width:140px;height:170px;opacity:0;shape-rendering:crispEdges}
+.wipe{position:absolute;left:-1300px;top:0;width:1200px;height:1920px;background:var(--key);transform:skewX(-12deg)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="33" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="lines"></div><div class="margin"></div>
+ <div class="brandbg"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src">Play Console 도움말 · 2026-12-18 확인</div>
+
+ <div class="cap" id="c1" style="opacity:1"><span class="l"><span>구글 플레이 <span class="k">데이터 보안</span>,</span></span><span class="l"><span>광고 SDK가 <span class="hl">4가지</span> 모아요</span></span></div>
+ <div class="cap" id="c2" style="opacity:0"><span class="l"><span>넣기만 해도</span></span><span class="l"><span><span class="k">알아서</span> 모아요</span></span></div>
+ <div class="cap" id="c3" style="opacity:0"><span class="l"><span>SDK가 모은 것도</span></span><span class="l"><span><span class="r">내가</span> 적어야 해요</span></span></div>
+ <div class="cap" id="c4" style="opacity:0"><span class="l"><span>하나도 안 모아도</span></span><span class="l"><span><span class="k">양식</span>은 꼭 내요</span></span></div>
+ <div class="cap" id="c5" style="opacity:0"><span class="l"><span>테스트 트랙도 해당돼요</span></span><span class="l"><span><span class="k">내부 테스트</span> 전용만 빠져요</span></span></div>
+ <div class="cap" id="c6" style="opacity:0"><span class="l"><span>폰 밖으로 보내야</span></span><span class="l"><span><span class="k">‘수집’</span>으로 쳐요</span></span></div>
+ <div class="cap" id="c7" style="opacity:0"><span class="l"><span>보안 질문은</span></span><span class="l"><span>딱 <span class="k">2개</span>예요</span></span></div>
+ <div class="cap" id="c8" style="opacity:0"><span class="l"><span>앱 콘텐츠 메뉴에서</span></span><span class="l"><span><span class="k">5단계</span> 지나면 제출</span></span></div>
+ <div class="cap" id="c9" style="opacity:0"><span class="l"><span>SDK가 뭘 모으는지</span></span><span class="l"><span><span class="k">Play SDK Index</span>에서</span></span></div>
+ <div class="cap" id="c10" style="opacity:0"><span class="l"><span>앱 동작이랑 답이 다르면</span></span><span class="l"><span>구글이 <span class="r">조치</span>할 수 있어요</span></span></div>
+ <div class="cap" id="c11" style="opacity:0"><span class="l"><span>광고 넣은 앱이라면</span></span><span class="l"><span>데이터 보안, <span class="hl">저장</span>해 두세요</span></span></div>
+
+ <div class="sheet" id="sheet">
+  <div class="sh"><svg viewBox="0 0 8 8"><rect x="1" y="0" width="6" height="1" fill="#0E9F7E"/><rect x="0" y="1" width="8" height="4" fill="#0E9F7E"/><rect x="1" y="5" width="6" height="1" fill="#0E9F7E"/><rect x="2" y="6" width="4" height="1" fill="#0E9F7E"/><rect x="3" y="7" width="2" height="1" fill="#0E9F7E"/><rect x="2" y="3" width="1" height="1" fill="#fff"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="4" y="3" width="1" height="1" fill="#fff"/><rect x="5" y="2" width="1" height="1" fill="#fff"/></svg><b>Data safety</b><i>데이터 보안 양식</i></div>
+
+  <!-- pane A: 4 rows (hook + detail) -->
+  <div class="pane" id="pA">
+   <div class="row" id="rw1" style="top:14px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">IP 주소</div><div class="d">대략 위치 추정</div></div>
+   <div class="row" id="rw2" style="top:120px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">앱 사용 기록</div><div class="d">실행·탭·영상 보기</div></div>
+   <div class="row" id="rw3" style="top:226px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">진단 정보</div><div class="d">크래시 로그</div></div>
+   <div class="row" id="rw4" style="top:332px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">기기 ID</div><div class="d">광고 ID</div></div>
+   <div class="ad" id="ad">AD</div>
+   <div class="note" id="noteA">구글 모바일 광고 SDK 안내 기준</div>
+  </div>
+
+  <!-- pane B: SDK -> 내 양식 -->
+  <div class="pane" id="pB">
+   <div class="blk" id="bSdk" style="left:50px;top:120px;width:290px;height:200px;background:#FFF6CF">광고<br>SDK</div>
+   <svg id="bArr" style="position:absolute;left:360px;top:180px;width:170px;height:80px" viewBox="0 0 17 8" shape-rendering="crispEdges"><rect x="0" y="3" width="13" height="2" fill="#1D2236"/><rect x="12" y="1" width="2" height="6" fill="#1D2236"/><rect x="14" y="2" width="2" height="4" fill="#1D2236"/><rect x="16" y="3" width="1" height="2" fill="#1D2236"/></svg>
+   <div class="blk" id="bMe" style="left:550px;top:120px;width:290px;height:200px;background:#F2FBF7">내 앱<br>양식</div>
+   <div class="stamp" id="bSt" style="left:260px;top:360px;color:#E5484D;border-color:#E5484D">적는 건 개발자 몫</div>
+  </div>
+
+  <!-- pane C: 수집 0 -->
+  <div class="pane" id="pC">
+   <div class="tg" style="top:40px">데이터 수집<div class="sw" id="cSw"><b id="cKnob"></b></div></div>
+   <div id="cZero" style="position:absolute;left:330px;top:60px;font-size:60px;font-weight:900;color:#0E9F7E;opacity:0">0개</div>
+   <div class="chip" id="cC1" style="left:60px;top:220px;opacity:0">✓ 양식 제출</div>
+   <div class="chip" id="cC2" style="left:60px;top:340px;opacity:0">✓ 개인정보처리방침 링크</div>
+  </div>
+
+  <!-- pane D: 트랙 -->
+  <div class="pane" id="pD">
+   <div class="chip" id="dT1" style="left:50px;top:40px;opacity:0;background:#EEEDF2;color:#9A98A8;border-color:#B8B6C4">내부 테스트 전용</div>
+   <div class="chip" id="dT2" style="left:50px;top:160px;opacity:0;background:#F2FBF7">비공개 테스트</div>
+   <div class="chip" id="dT3" style="left:440px;top:160px;opacity:0;background:#F2FBF7">공개 테스트</div>
+   <div class="chip" id="dT4" style="left:50px;top:280px;opacity:0;background:#F2FBF7">프로덕션</div>
+   <div class="stamp" id="dSt" style="left:500px;top:300px;color:#0E9F7E;border-color:#0E9F7E">양식 필요</div>
+   <svg id="dX" style="position:absolute;left:470px;top:36px;width:90px;height:90px;opacity:0" viewBox="0 0 6 6" shape-rendering="crispEdges"><g fill="#E5484D"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/></g></svg>
+  </div>
+
+  <!-- pane E: 폰 안 / 밖 -->
+  <div class="pane" id="pE">
+   <div class="blk" id="ePhone" style="left:70px;top:70px;width:200px;height:340px;border-radius:36px;background:#F4F3F8"></div>
+   <div id="eDot" style="position:absolute;left:146px;top:210px;width:48px;height:48px;background:#0E9F7E;border:4px solid #1D2236"></div>
+   <div class="blk" id="eSrv" style="left:640px;top:90px;width:200px;height:150px;background:#FFF6CF;font-size:40px">서버</div>
+   <div style="position:absolute;left:300px;top:110px;width:320px;font-size:38px;font-weight:900;text-align:center" id="eL1">보내면 <span style="color:#0E9F7E">수집</span></div>
+   <div style="position:absolute;left:300px;top:300px;width:560px;font-size:38px;font-weight:900;color:#7C7A8C" id="eL2">폰 안에서만 쓰면 안 적어도 돼요</div>
+  </div>
+
+  <!-- pane F: 보안 질문 2개 -->
+  <div class="pane" id="pF">
+   <div class="tg" style="top:60px" id="fQ1">전송할 때 암호화하나요?<div class="sw" id="fS1"><b id="fK1"></b></div></div>
+   <div class="tg" style="top:220px;font-size:36px" id="fQ2">사용자가 삭제를 요청할 수 있나요?<div class="sw" id="fS2"><b id="fK2"></b></div></div>
+   <div id="fNum" style="position:absolute;left:0;right:0;top:370px;text-align:center;font-size:56px;font-weight:900;opacity:0">질문 <span style="color:#0E9F7E">2개</span>로 끝</div>
+  </div>
+
+  <!-- pane G: 경로 + 5단계 -->
+  <div class="pane" id="pG">
+   <div class="crumb" id="gCrumb"><span id="gTxt"></span></div>
+   <div class="step" id="st1" style="left:40px;top:180px;opacity:0"><em>1</em>개요</div>
+   <div class="step" id="st2" style="left:206px;top:180px;opacity:0"><em>2</em>수집·<br>보안</div>
+   <div class="step" id="st3" style="left:372px;top:180px;opacity:0"><em>3</em>데이터<br>유형</div>
+   <div class="step" id="st4" style="left:538px;top:180px;opacity:0"><em>4</em>사용·<br>처리</div>
+   <div class="step" id="st5" style="left:704px;top:180px;opacity:0"><em>5</em>미리<br>보기</div>
+   <div class="btn" id="gBtn" style="left:640px;top:400px;opacity:0">제출</div>
+  </div>
+
+  <!-- pane H: SDK Index -->
+  <div class="pane" id="pH">
+   <div class="search"><svg viewBox="0 0 8 8"><g fill="#1D2236"><rect x="1" y="0" width="3" height="1"/><rect x="0" y="1" width="1" height="3"/><rect x="4" y="1" width="1" height="3"/><rect x="1" y="4" width="3" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="6" width="2" height="2"/></g></svg><span id="hTxt"></span></div>
+   <div class="res" id="hR1" style="top:190px">광고 SDK<span>데이터 처리 공개</span></div>
+   <div class="res" id="hR2" style="top:320px">분석 SDK<span>데이터 처리 공개</span></div>
+  </div>
+
+  <!-- pane I: 불일치 -->
+  <div class="pane" id="pI">
+   <div class="blk" id="iA" style="left:40px;top:50px;width:390px;height:250px;font-size:40px;flex-direction:column;gap:12px"><span style="color:#7C7A8C;font-size:36px">앱이 하는 일</span>광고 ID 전송</div>
+   <div class="blk" id="iB" style="left:470px;top:50px;width:390px;height:250px;font-size:40px;flex-direction:column;gap:12px"><span style="color:#7C7A8C;font-size:36px">양식에 쓴 답</span>수집 없음</div>
+   <div class="stamp" id="iSt" style="left:270px;top:330px;color:#E5484D;border-color:#E5484D">앱 동작과 다름</div>
+  </div>
+
+  <!-- pane J: 정리 -->
+  <div class="pane" id="pJ">
+   <div class="row" id="sm1" style="top:30px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">광고 SDK 4가지</div><div class="d" style="opacity:1">적었나요?</div></div>
+   <div class="row" id="sm2" style="top:150px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">수집 0이어도</div><div class="d" style="opacity:1">양식 제출</div></div>
+   <div class="row" id="sm3" style="top:270px;opacity:0"><div class="box"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#0E9F7E"/></svg></div><div class="t">보안 질문</div><div class="d" style="opacity:1">2개</div></div>
+  </div>
+ </div>
+
+ <svg class="save" id="save" viewBox="0 0 7 9" style="left:780px;top:1250px"><g fill="#1D2236"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="8"/><rect x="6" y="1" width="1" height="8"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/></g><g id="saveFill" fill="#FFD23F" opacity="0"><rect x="1" y="1" width="5" height="4"/><rect x="1" y="5" width="2" height="1"/><rect x="4" y="5" width="2" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/></g></svg>
+ <svg class="cursor" id="cur" viewBox="0 0 8 8"><g fill="#1D2236"><rect x="0" y="0" width="1" height="7"/><rect x="1" y="1" width="1" height="5"/><rect x="2" y="2" width="1" height="4"/><rect x="3" y="3" width="1" height="3"/><rect x="4" y="4" width="1" height="2"/><rect x="5" y="5" width="1" height="1"/></g><g fill="#fff"><rect x="1" y="2" width="1" height="3"/><rect x="2" y="3" width="1" height="2"/></g></svg>
+
+ <div class="floor"></div>
+ <div class="shadow" id="shadow"></div>
+ <div id="slime">
+  <img class="m on" data-k="base" src="slime/base.png"><img class="m" data-k="surprise" src="slime/surprise.png"><img class="m" data-k="serious" src="slime/serious.png"><img class="m" data-k="sweat" src="slime/sweat.png"><img class="m" data-k="think" src="slime/think.png"><img class="m" data-k="glint" src="slime/glint.png"><img class="m" data-k="smile" src="slime/smile.png"><img class="m" data-k="wink" src="slime/wink.png"><img class="m" data-k="sad" src="slime/sad.png"><img class="m" data-k="proud" src="slime/proud.png">
+  <img class="prop" data-k="magnifier" src="props/magnifier.png"><img class="prop" data-k="sign" src="props/sign.png"><img class="prop" data-k="bulb" src="props/bulb.png"><img class="prop" data-k="clipboard" src="props/clipboard.png">
+ </div>
+</div>
+</div>
+<script>
+(function(){
+ const D=33;
+ const tl=gsap.timeline({paused:true});
+ const moodAt=[[0,'base'],[0.6,'surprise'],[3.2,'base'],[7.4,'serious'],[10.2,'sweat'],[13.0,'think'],[15.8,'glint'],[18.6,'base'],[21.2,'smile'],[24.2,'wink'],[26.8,'sad'],[29.4,'proud']];
+ const propAt=[[0,''],[3.4,'magnifier'],[7.4,'sign'],[10.2,''],[15.9,'bulb'],[18.6,''],[21.3,'clipboard'],[24.2,'']];
+ const pick=(arr,t)=>{let v=arr[0][1];for(const [s,k] of arr) if(t>=s) v=k;return v;};
+ const slimeImgs=[...document.querySelectorAll('#slime img.m')], propImgs=[...document.querySelectorAll('#slime img.prop')];
+ const clock={t:0};
+ const paint=t=>{const m=pick(moodAt,t),p=pick(propAt,t);
+   slimeImgs.forEach(i=>i.classList.toggle('on',i.dataset.k===m));
+   propImgs.forEach(i=>i.classList.toggle('on',i.dataset.k===p));};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>paint(clock.t)},0);
+ paint(0);
+ const S='#slime',SH='#shadow';
+ const hop=(t,n,h=60,d=0.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+   tl.to(S,{y:-h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+     .to(S,{y:0,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+     .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+     .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+     .to(SH,{scale:.7,duration:d*.45},s).to(SH,{scale:1,duration:d*.4},s+d*.45);}};
+ const squish=t=>tl.to(S,{scaleY:.8,scaleX:1.15,duration:.08},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.08);
+ // captions: [id,start,end]
+ const caps=[['c1',0,3.2],['c2',3.2,7.4],['c3',7.4,10.2],['c4',10.2,13.0],['c5',13.0,15.8],['c6',15.8,18.6],['c7',18.6,21.2],['c8',21.2,24.2],['c9',24.2,26.8],['c10',26.8,29.4],['c11',29.4,33.0]];
+ caps.forEach(([id,a,b],k)=>{
+   const ls=document.querySelectorAll('#'+id+' .l > span');
+   tl.set('#'+id,{opacity:1},a);
+   if(k===0){ tl.fromTo(ls[0],{yPercent:0,scale:1.08},{scale:1,duration:.3},0).fromTo(ls[1],{yPercent:110},{yPercent:0,duration:.35,ease:'power3.out'},0.15); }
+   else ls.forEach((s,j)=>tl.fromTo(s,{yPercent:110},{yPercent:0,duration:.35,ease:'power3.out'},a+.05+j*.22));
+   if(b<D) { tl.to(ls,{yPercent:-110,duration:.22,ease:'power3.in',stagger:.04},b-.26); tl.set('#'+id,{opacity:0},b); }
+ });
+ // pane helper
+ const pane=(id,a,b)=>{tl.set(id,{opacity:1},a).fromTo(id,{x:60},{x:0,duration:.3,ease:'power3.out'},a);
+   if(b<D) tl.to(id,{x:-60,opacity:0,duration:.2,ease:'power2.in'},b-.2);};
+ const tick=(sel,t)=>tl.fromTo(sel,{opacity:0,scale:2.2},{opacity:1,scale:1,duration:.18,ease:'power4.in'},t);
+ const stampIn=(sel,t,r=-6)=>{tl.fromTo(sel,{opacity:0,scale:2.4,rotation:r*3},{opacity:1,scale:1,rotation:r,duration:.25,ease:'power4.in'},t).to('#cam',{x:10,duration:.04,yoyo:true,repeat:5},t+.25).set('#cam',{x:0},t+.5);};
+
+ // ---- slime entry
+ tl.set(S,{y:-1400}).set(SH,{scale:.3});
+ tl.to(S,{y:0,duration:.4,ease:'power3.in'},0.0).to(SH,{scale:1,duration:.4,ease:'power3.in'},0.0);
+ squish(0.4);
+
+ // ---- S1 hook 0-3.2 : rows tick, AD tile slams
+ pane('#pA',0,7.4); tl.set('#pA',{x:0},0);
+ tl.fromTo('#ad',{scale:1.25,rotation:-14},{scale:1,rotation:-8,duration:.35,ease:'back.out(2.5)'},0);
+ [1,2,3,4].forEach((n,k)=>{tl.set('#rw'+n,{opacity:1},0); tick('#rw'+n+' .box svg',0.35+k*.3);});
+ tl.to('#ad',{y:-14,duration:.3,yoyo:true,repeat:5,ease:'sine.inOut'},1.4);
+ hop(1.9,2,50);
+ // ---- S2 detail 3.2-7.4
+ tl.to('#ad',{scale:0,opacity:0,duration:.25,ease:'back.in(2)'},3.2);
+ [1,2,3,4].forEach((n,k)=>{const t=3.5+k*.85;
+   tl.to('#rw'+n,{backgroundColor:'rgba(255,210,63,.35)',duration:.15},t).to('#rw'+n,{backgroundColor:'rgba(255,210,63,0)',duration:.4},t+.6)
+     .fromTo('#rw'+n+' .d',{opacity:0,x:30},{opacity:1,x:0,duration:.25,ease:'power3.out'},t);});
+ tl.fromTo('#noteA',{opacity:0},{opacity:1,duration:.3},3.6);
+ tl.to(S,{x:-260,duration:.4,ease:'power2.inOut'},3.3).to(SH,{x:-260,duration:.4,ease:'power2.inOut'},3.3);
+ tl.to(S,{rotation:-6,duration:.4,yoyo:true,repeat:5,ease:'sine.inOut'},3.8);
+ // ---- S3 7.4-10.2
+ pane('#pB',7.4,10.2);
+ tl.to(S,{x:0,rotation:0,duration:.4,ease:'power2.inOut'},7.3).to(SH,{x:0,duration:.4,ease:'power2.inOut'},7.3);
+ tl.fromTo('#bSdk',{y:-60,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},7.5)
+   .fromTo('#bArr',{scaleX:0,transformOrigin:'0 50%'},{scaleX:1,duration:.35,ease:'power2.out'},7.9)
+   .fromTo('#bMe',{y:-60,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},8.15);
+ stampIn('#bSt',8.7,-5);
+ squish(8.95);
+ // ---- S4 10.2-13.0
+ pane('#pC',10.2,13.0);
+ tl.to('#cKnob',{x:56,duration:.25,ease:'power2.out'},10.6).to('#cSw',{backgroundColor:'#0E9F7E',duration:.25},10.6)
+   .fromTo('#cZero',{opacity:0,scale:.5},{opacity:1,scale:1,duration:.3,ease:'back.out(2.5)'},10.8);
+ tl.fromTo('#cC1',{opacity:0,x:-80},{opacity:1,x:0,duration:.3,ease:'back.out(2)'},11.4)
+   .fromTo('#cC2',{opacity:0,x:-80},{opacity:1,x:0,duration:.3,ease:'back.out(2)'},11.9);
+ tl.to(S,{x:-14,duration:.05,yoyo:true,repeat:7},11.5).set(S,{x:0},11.9);
+ // ---- S5 13.0-15.8
+ pane('#pD',13.0,15.8);
+ ['#dT1','#dT2','#dT3','#dT4'].forEach((c,k)=>tl.fromTo(c,{opacity:0,y:30},{opacity:1,y:0,duration:.25,ease:'back.out(2)'},13.25+k*.2));
+ tl.fromTo('#dX',{opacity:0,scale:2},{opacity:1,scale:1,duration:.2,ease:'power4.in'},14.2);
+ stampIn('#dSt',14.7,6);
+ hop(14.0,2,40,.4);
+ // ---- S6 15.8-18.6
+ pane('#pE',15.8,18.6);
+ tl.fromTo('#eL2',{opacity:0},{opacity:1,duration:.3},16.1)
+   .to('#eDot',{y:-20,duration:.25,yoyo:true,repeat:3,ease:'sine.inOut'},16.1)
+   .fromTo('#eL1',{opacity:0},{opacity:1,duration:.25},17.0)
+   .to('#eDot',{x:540,y:-90,duration:.55,ease:'power2.inOut'},17.1)
+   .to('#eSrv',{scale:1.12,duration:.12,yoyo:true,repeat:1},17.65);
+ squish(17.0);
+ // ---- S7 18.6-21.2
+ pane('#pF',18.6,21.2);
+ tl.to('#fK1',{x:56,duration:.25},19.0).to('#fS1',{backgroundColor:'#0E9F7E',duration:.25},19.0)
+   .to('#fK2',{x:56,duration:.25},19.6).to('#fS2',{backgroundColor:'#0E9F7E',duration:.25},19.6)
+   .fromTo('#fNum',{opacity:0,y:30},{opacity:1,y:0,duration:.3,ease:'back.out(2)'},20.1);
+ hop(19.0,2,40,.45);
+ // ---- S8 21.2-24.2
+ pane('#pG',21.2,24.2);
+ const crumb='App content › Data safety › Start'; const cc={n:0};
+ tl.fromTo(cc,{n:0},{n:crumb.length,duration:.9,ease:'none',onUpdate:()=>{document.getElementById('gTxt').textContent=crumb.slice(0,Math.round(cc.n));}},21.35);
+ [1,2,3,4,5].forEach((n,k)=>{tl.fromTo('#st'+n,{opacity:0,y:40},{opacity:1,y:0,duration:.2,ease:'back.out(2)'},22.3+k*.18)
+   .to('#st'+n,{backgroundColor:'#DDF5EC',borderColor:'#0E9F7E',duration:.15},23.0+k*.17);});
+ tl.fromTo('#gBtn',{opacity:0,scale:.5},{opacity:1,scale:1,duration:.25,ease:'back.out(3)'},23.7);
+ // ---- S9 24.2-26.8
+ pane('#pH',24.2,26.8);
+ const q='Play SDK Index'; const qc={n:0};
+ tl.fromTo(qc,{n:0},{n:q.length,duration:.6,ease:'none',onUpdate:()=>{document.getElementById('hTxt').textContent=q.slice(0,Math.round(qc.n));}},24.4);
+ tl.fromTo('#hR1',{opacity:0,y:30},{opacity:1,y:0,duration:.25,ease:'back.out(2)'},25.2)
+   .fromTo('#hR2',{opacity:0,y:30},{opacity:1,y:0,duration:.25,ease:'back.out(2)'},25.5);
+ squish(25.2);
+ // ---- S10 26.8-29.4
+ pane('#pI',26.8,29.4);
+ tl.fromTo('#iA',{opacity:0,rotation:-4,y:40},{opacity:1,rotation:-2,y:0,duration:.3,ease:'back.out(2)'},27.0)
+   .fromTo('#iB',{opacity:0,rotation:4,y:40},{opacity:1,rotation:2,y:0,duration:.3,ease:'back.out(2)'},27.25)
+   .to('#iB',{borderColor:'#E5484D',duration:.2},27.8);
+ stampIn('#iSt',28.0,-4);
+ tl.to(S,{scaleY:.9,duration:.4,yoyo:true,repeat:1},28.3);
+ // ---- S11 29.4-33
+ pane('#pJ',29.4,D);
+ [1,2,3].forEach((n,k)=>{tl.fromTo('#sm'+n,{opacity:0,x:-40},{opacity:1,x:0,duration:.22,ease:'power3.out'},29.55+k*.2); tick('#sm'+n+' .box svg',29.85+k*.25);});
+ tl.fromTo('#cur',{opacity:0,x:900,y:1500},{opacity:1,x:860,y:1330,duration:.5,ease:'power2.out'},31.0)
+   .to('#cur',{scale:.8,duration:.08,yoyo:true,repeat:1},31.55);
+ tl.fromTo('#save',{opacity:0,scale:.4},{opacity:1,scale:1,duration:.3,ease:'back.out(3)'},30.9).to('#saveFill',{opacity:1,duration:.1},31.6).to('#save',{scale:1.15,duration:.12,yoyo:true,repeat:1},31.6);
+ hop(31.7,2,70,.45);
+ tl.to('#cam',{scale:1.05,duration:1.3,ease:'power1.inOut'},31.7);
+ // idle drift so no frame is frozen
+ tl.to('#sheet',{y:-8,duration:1.6,yoyo:true,repeat:19,ease:'sine.inOut'},0);
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>
