@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--ink:#F2F5F1;--bg1:#0E2526;--bg2:#0A1B1C;--card:#163536;--line:#2A5153;--key:#FFD166;--mint:#6EE7C8;--red:#FF6B5B;--good:#5BE08F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--bg2);font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.bg{position:absolute;inset:0;background:radial-gradient(60% 30% at 50% 52%,rgba(110,231,200,.14),transparent 72%),linear-gradient(#10292A,#0A1B1C)}
+.dots{position:absolute;inset:-60px;opacity:.35;background-image:radial-gradient(rgba(255,255,255,.10) 2px,transparent 2.5px);background-size:40px 40px}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.src{position:absolute;left:64px;top:194px;font-size:26px;font-weight:700;color:rgba(242,245,241,.55);letter-spacing:-.5px}
+.step{position:absolute;right:140px;top:142px;font-size:38px;font-weight:900;padding:6px 22px;border-radius:14px;background:var(--card);border:3px solid var(--line);color:var(--mint);opacity:0}
+/* captions */
+.cap{position:absolute;left:0;right:0;top:270px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14}
+.cap .l{display:block;overflow:hidden;padding:4px 0}
+.cap .l span{display:inline-block}
+.c1{font-size:88px}.c2{font-size:96px}
+.y{color:var(--key)}.r{color:var(--red)}.m{color:var(--mint)}
+.scene{position:absolute;inset:0;opacity:0}
+/* photo */
+#photoWrap{position:absolute;left:270px;top:720px;width:540px;height:540px;transform-origin:50% 50%}
+#bezel{position:absolute;left:-30px;top:-30px;width:600px;height:600px;border-radius:64px;border:26px solid #1B2226;box-shadow:0 0 0 4px #33414A;opacity:0}
+#bezel i{position:absolute;left:50%;top:-20px;width:120px;height:14px;margin-left:-60px;border-radius:7px;background:#33414A}
+#photo{position:absolute;inset:0;width:540px;height:540px;border-radius:26px;shape-rendering:crispEdges;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.plabel{position:absolute;top:20px;font-size:36px;font-weight:900;padding:6px 18px;border-radius:12px;background:rgba(10,27,28,.78);opacity:0}
+#lbA{left:20px;color:var(--ink)}#lbB{right:20px;color:var(--key)}
+#divider{position:absolute;left:270px;top:-14px;width:10px;height:568px;margin-left:-5px;border-radius:5px;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.7);opacity:0}
+#divider b{position:absolute;left:-21px;top:250px;width:52px;height:52px;border-radius:50%;background:#fff}
+.stamp{position:absolute;font-weight:900;font-size:56px;padding:10px 24px;border:7px solid;border-radius:18px;opacity:0;letter-spacing:-1px;background:rgba(10,27,28,.82);white-space:nowrap}
+#stOK{left:120px;top:430px;color:var(--good);border-color:var(--good)}
+.badge{position:absolute;right:-40px;top:-46px;font-size:44px;font-weight:900;color:#10292A;background:var(--key);padding:10px 24px;border-radius:40px;opacity:0;transform:rotate(6deg)}
+.pin{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:7px solid var(--red);opacity:0}
+.pin::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--red)}
+#click{position:absolute;left:118px;top:85px;width:110px;height:110px;margin:-55px;border-radius:50%;border:6px solid #fff;opacity:0}
+#sel{position:absolute;left:28px;top:20px;width:230px;height:170px;border-radius:30px;border:6px dashed #fff;opacity:0}
+#cmt{position:absolute;left:180px;top:150px;font-size:38px;font-weight:900;color:#10292A;background:#fff;padding:12px 22px;border-radius:22px 22px 22px 6px;white-space:nowrap;opacity:0;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+#outQ{position:absolute;left:270px;top:205px;width:200px;height:200px;margin:-100px;border-radius:50%;border:7px solid var(--red);opacity:0}
+#brush{position:absolute;inset:0;width:540px;height:540px;pointer-events:none}
+.lightOn{opacity:0}
+.note{position:absolute;left:-60px;right:-60px;bottom:22px;text-align:center;font-size:34px;font-weight:800;color:#10292A;background:var(--mint);padding:12px 10px;border-radius:16px;opacity:0}
+/* chips row */
+.chips{position:absolute;left:60px;right:60px;top:628px;display:flex;justify-content:center;gap:18px}
+.chip{font-size:38px;font-weight:900;padding:10px 24px;border-radius:16px;background:var(--card);border:3px solid var(--line);opacity:0;white-space:nowrap}
+.chip.k{color:var(--key)}.chip.g{color:var(--mint)}.chip.w{background:var(--key);color:#10292A;border-color:var(--key)}
+.chip.on{border-color:var(--mint);background:#1F4A47}
+/* cursor */
+#cursor{position:absolute;left:0;top:0;width:64px;height:80px;opacity:0;z-index:20}
+/* chat */
+#chat{position:absolute;left:80px;top:660px;width:920px;height:450px;border-radius:40px;background:#F4F6F4;padding:34px 36px;color:#1C2526}
+#chat .hd{display:flex;align-items:center;gap:14px;font-size:36px;font-weight:900;color:#5A6B6C}
+#chat .hd i{width:26px;height:26px;border-radius:50%;background:#1C2526}
+.bub{position:absolute;right:36px;max-width:780px;font-size:46px;font-weight:800;line-height:1.3;padding:20px 30px;border-radius:30px 30px 8px 30px;background:#DDE7E5;letter-spacing:-1px}
+#b1{top:120px}
+#b2{top:270px;background:#CFF5E8;isolation:isolate}
+#b2 .mk{position:relative;display:inline-block}
+#b2 .mk::before{content:"";position:absolute;left:-4px;right:-4px;top:12%;bottom:6%;background:var(--key);border-radius:8px;z-index:-1;transform-origin:0 50%;transform:scaleX(var(--mk,0))}
+#b2 .txt{position:relative;z-index:1}
+#stWhere{left:90px;top:200px;color:var(--red);border-color:var(--red);background:rgba(244,246,244,.92)}
+#ck{position:absolute;left:60px;top:300px;width:96px;height:96px;border-radius:50%;background:var(--good);opacity:0;display:flex;align-items:center;justify-content:center}
+#ck svg{width:60px;height:60px;shape-rendering:crispEdges}
+.hint{position:absolute;left:36px;bottom:30px;font-size:34px;font-weight:800;color:#5A6B6C}
+/* checklist */
+.chk{position:absolute;left:110px;right:110px;top:720px}
+.chk .row{display:flex;align-items:center;gap:26px;height:118px;margin-bottom:22px;padding:0 32px;border-radius:26px;background:var(--card);border:3px solid var(--line);opacity:0}
+.chk .bx{width:60px;height:60px;border-radius:16px;background:#0E2526;position:relative;flex:none}
+.chk .bx svg{position:absolute;inset:8px;opacity:0;shape-rendering:crispEdges}
+.chk .t{font-size:48px;font-weight:900;letter-spacing:-1px}
+.chk .n{font-size:40px;font-weight:900;color:var(--mint);width:44px}
+/* save */
+#save{position:absolute;left:390px;top:740px;width:300px;height:300px;border-radius:60px;background:var(--card);border:5px solid var(--line);display:flex;align-items:center;justify-content:center}
+#save svg{width:150px;height:180px;shape-rendering:crispEdges}
+#saveLb{position:absolute;left:0;right:0;top:1060px;text-align:center;font-size:48px;font-weight:900;color:var(--key)}
+/* slime */
+.floor{position:absolute;left:140px;right:140px;top:1500px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
+#slime{position:absolute;left:412px;top:1276px;width:256px;height:224px;transform-origin:50% 100%}
+#slime img.f{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.f.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+.shadow{position:absolute;left:440px;top:1490px;width:200px;height:26px;border-radius:50%;background:rgba(0,0,0,.45)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="29.6" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="dots" id="dots"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src">OpenAI 도움말 · Images 2.5 발표 · 2026-12-19 확인</div>
+ <div class="step" id="step"><span id="stepN">1</span>/3</div>
+
+ <!-- captions -->
+ <div class="cap" id="cap1"><span class="l c1"><span id="h1">ChatGPT 사진 보정,</span></span><span class="l c2"><span id="h2">얼굴은 <span class="y">그대로</span> 두는 법</span></span></div>
+ <div class="cap" id="cap2"><span class="l c1"><span id="q1">배경만 바꿨는데</span></span><span class="l c2"><span id="q2"><span class="r">얼굴</span>까지 달라졌다면</span></span></div>
+ <div class="cap" id="cap3"><span class="l c1"><span id="t1a">① 바꿀 것만 쓰면</span></span><span class="l c2"><span id="t1b">어디까지 <span class="r">손댈지</span> 몰라요</span></span></div>
+ <div class="cap" id="cap4"><span class="l c1"><span id="t1c">그대로 둘 곳도</span></span><span class="l c2"><span id="t1d"><span class="y">같이</span> 적어 주세요</span></span></div>
+ <div class="cap" id="cap5"><span class="l c1"><span id="t2a">② 고칠 곳은</span></span><span class="l c2"><span id="t2b">사진에 <span class="y">콕</span> 찍어요</span></span></div>
+ <div class="cap" id="cap6"><span class="l c1"><span id="t2c">찍은 곳 밖도</span></span><span class="l c2"><span id="t2d"><span class="r">바뀔 수</span> 있어요</span></span></div>
+ <div class="cap" id="cap7"><span class="l c1"><span id="t3a">③ 지우기만 할 땐</span></span><span class="l c2"><span id="t3b"><span class="y">붓</span>으로 칠해요</span></span></div>
+ <div class="cap" id="cap8"><span class="l c1"><span id="t4a">여러 군데는</span></span><span class="l c2"><span id="t4b"><span class="m">하나씩</span> 나눠 고치기</span></span></div>
+ <div class="cap" id="cap9"><span class="l c1"><span id="t5a">얼굴 지키는</span></span><span class="l c2"><span id="t5b"><span class="y">3가지</span> 정리</span></span></div>
+ <div class="cap" id="cap10"><span class="l c1"><span id="t6a"><span class="y">얼굴</span>은 그대로,</span></span><span class="l c2"><span id="t6b"><span class="y">저장</span>해 두고 꺼내 보세요</span></span></div>
+
+ <!-- chips row (per scene) -->
+ <div class="chips" id="chipsA"><div class="chip k" id="cA1">웹: Comment</div><div class="chip k" id="cA2">앱: Edit</div></div>
+ <div class="chips" id="chipsB"><div class="chip w" id="cB1">그래서 '그대로 둬'도 꼭 같이</div></div>
+ <div class="chips" id="chipsC"><div class="chip k" id="cC1">앱: Remove</div><div class="chip g" id="cC2">명령어 없어도 돼요</div></div>
+ <div class="chips" id="chipsD"><div class="chip" id="cD1">① 배경</div><div class="chip" id="cD2">② 조명</div><div class="chip" id="cD3">③ 옷</div></div>
+
+ <!-- photo -->
+ <div id="photoWrap">
+  <div id="bezel"><i></i></div>
+  <svg id="photo" viewBox="0 0 32 32">
+   <defs><clipPath id="cut"><rect id="cutr" x="16" y="0" width="16" height="32"/></clipPath></defs>
+   <rect x="0" y="0" width="32" height="22" fill="#A9D8F5"/>
+   <g fill="#fff"><rect x="4" y="4" width="5" height="1"/><rect x="3" y="5" width="7" height="1"/><rect x="21" y="7" width="5" height="1"/><rect x="20" y="8" width="7" height="1"/></g>
+   <g id="sunset" clip-path="url(#cut)">
+    <rect x="0" y="0" width="32" height="8" fill="#FF8C69"/><rect x="0" y="8" width="32" height="7" fill="#FFA97A"/><rect x="0" y="15" width="32" height="7" fill="#FFD29A"/>
+    <rect x="24" y="16" width="4" height="1" fill="#FFF0C2"/><rect x="23" y="17" width="6" height="5" fill="#FFF0C2"/>
+   </g>
+   <rect x="0" y="22" width="32" height="10" fill="#7CC47F"/><rect x="0" y="22" width="32" height="1" fill="#68B06C"/>
+   <g id="bin"><rect x="25" y="16" width="5" height="1" fill="#4E5B67"/><rect x="25" y="17" width="5" height="6" fill="#8A97A4"/><rect x="26" y="18" width="1" height="4" fill="#6F7C89"/><rect x="28" y="18" width="1" height="4" fill="#6F7C89"/></g>
+   <rect x="14" y="19" width="4" height="3" fill="#E8B892"/>
+   <rect x="10" y="22" width="12" height="10" fill="#5B7CFA"/><rect x="9" y="24" width="14" height="8" fill="#5B7CFA"/>
+   <g id="shirt2" opacity="0"><rect x="10" y="22" width="12" height="10" fill="#3FB37A"/><rect x="9" y="24" width="14" height="8" fill="#3FB37A"/></g>
+   <g id="face1">
+    <rect x="11" y="6" width="10" height="3" fill="#3A2B2B"/><rect x="10" y="8" width="2" height="5" fill="#3A2B2B"/><rect x="20" y="8" width="2" height="5" fill="#3A2B2B"/>
+    <rect x="12" y="9" width="8" height="11" fill="#F2C7A5"/><rect x="12" y="9" width="8" height="1" fill="#3A2B2B"/>
+    <rect x="14" y="13" width="1" height="2" fill="#222"/><rect x="17" y="13" width="1" height="2" fill="#222"/>
+    <rect x="13" y="16" width="1" height="1" fill="#F4A6A0"/><rect x="18" y="16" width="1" height="1" fill="#F4A6A0"/>
+    <rect x="15" y="17" width="2" height="1" fill="#C9776A"/>
+   </g>
+   <g id="face2" opacity="0">
+    <rect x="11" y="5" width="10" height="4" fill="#E2B04A"/><rect x="10" y="8" width="2" height="8" fill="#E2B04A"/><rect x="20" y="8" width="2" height="8" fill="#E2B04A"/>
+    <rect x="12" y="9" width="8" height="11" fill="#F7D6BE"/><rect x="12" y="9" width="8" height="1" fill="#E2B04A"/>
+    <rect x="13" y="12" width="2" height="2" fill="#222"/><rect x="17" y="12" width="2" height="2" fill="#222"/>
+    <rect x="14" y="17" width="4" height="1" fill="#C9776A"/>
+   </g>
+   <rect id="warm" x="0" y="0" width="32" height="32" fill="#FFB15C" opacity="0"/>
+  </svg>
+  <svg id="brush" viewBox="0 0 540 540"><path id="stroke" d="M420 300 L500 290 L420 330 L505 325 L425 365 L500 370" fill="none" stroke="rgba(255,107,91,.7)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="560" stroke-dashoffset="560"/></svg>
+  <div class="plabel" id="lbA">전</div><div class="plabel" id="lbB">후</div>
+  <div id="divider"><b></b></div>
+  <div class="stamp" id="stOK">얼굴 그대로</div>
+  <div class="badge" id="badge">방법 3가지</div>
+  <div class="pin" id="pin1" style="left:270px;top:228px"></div>
+  <div class="pin" id="pin2" style="left:270px;top:110px"></div>
+  <div id="sel"></div>
+  <div id="click"></div>
+  <div id="cmt">여기만 노을로</div>
+  <div id="outQ"></div>
+  <div class="note" id="note">OpenAI: 여러 번 고쳐도 화질이 안 떨어져요</div>
+ </div>
+
+ <!-- chat -->
+ <div id="chatWrap" class="scene">
+  <div id="chat">
+   <div class="hd"><i></i>ChatGPT에 사진 올리고</div>
+   <div class="bub" id="b1"><span id="b1t"></span></div>
+   <div class="bub" id="b2"><span class="txt"><span id="b2t"></span><br><span id="b2u"></span> <span class="mk" id="mk"><span id="b2v"></span></span></span></div>
+   <div class="stamp" id="stWhere">어디를?</div>
+   <div id="ck"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#fff"/></svg></div>
+   <div class="hint" id="hint">예시 문장이에요</div>
+  </div>
+ </div>
+
+ <!-- checklist -->
+ <div id="chkWrap" class="scene">
+  <div class="chk">
+   <div class="row" id="r1"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#5BE08F"/></svg></div><div class="n">①</div><div class="t">바꿀 곳 + 둘 곳 같이</div></div>
+   <div class="row" id="r2"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#5BE08F"/></svg></div><div class="n">②</div><div class="t">고칠 곳은 콕 찍기</div></div>
+   <div class="row" id="r3"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#5BE08F"/></svg></div><div class="n">③</div><div class="t">지울 땐 붓으로</div></div>
+  </div>
+ </div>
+
+ <!-- save -->
+ <div id="saveWrap" class="scene">
+  <div id="save"><svg viewBox="0 0 10 12"><g id="bmk" fill="none"><rect x="1" y="0" width="8" height="1" fill="#F2F5F1"/><rect x="1" y="0" width="1" height="12" fill="#F2F5F1"/><rect x="8" y="0" width="1" height="12" fill="#F2F5F1"/><rect x="2" y="10" width="1" height="1" fill="#F2F5F1"/><rect x="3" y="9" width="1" height="1" fill="#F2F5F1"/><rect x="4" y="8" width="2" height="1" fill="#F2F5F1"/><rect x="6" y="9" width="1" height="1" fill="#F2F5F1"/><rect x="7" y="10" width="1" height="1" fill="#F2F5F1"/></g><g id="bmkFill" opacity="0" fill="#FFD166"><rect x="2" y="1" width="6" height="7"/><rect x="2" y="8" width="2" height="1"/><rect x="6" y="8" width="2" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/></g></svg></div>
+  <div id="saveLb">저장</div>
+ </div>
+
+ <svg id="cursor" viewBox="0 0 8 10" shape-rendering="crispEdges"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1H4v1H3v1H2v1H1V9H0z" fill="#10292A"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1H4v1H3v1H2V8H1z" fill="#fff"/></svg>
+
+ <div class="floor"></div>
+ <div class="shadow" id="shadow"></div>
+ <div id="slime">
+  <img class="f on" id="m_base" src="slime/base.png"><img class="f" id="m_glint" src="slime/glint.png"><img class="f" id="m_sweat" src="slime/sweat.png"><img class="f" id="m_think" src="slime/think.png"><img class="f" id="m_smile" src="slime/smile.png"><img class="f" id="m_wink" src="slime/wink.png"><img class="f" id="m_serious" src="slime/serious.png"><img class="f" id="m_excited" src="slime/excited.png"><img class="f" id="m_proud" src="slime/proud.png">
+  <img class="prop" id="p_bulb" src="props/bulb.png"><img class="prop" id="p_magnifier" src="props/magnifier.png"><img class="prop" id="p_sign" src="props/sign.png"><img class="prop" id="p_clipboard" src="props/clipboard.png">
+ </div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+
+<script>
+(function(){
+ const D=29.6;
+ const tl=gsap.timeline({paused:true});
+ const $=s=>document.querySelector(s);
+ // --- time-driven state (seek-safe)
+ const moodAt=[[0,'base'],[1.7,'glint'],[3.2,'sweat'],[6.0,'think'],[9.7,'smile'],[11.6,'wink'],[14.4,'serious'],[17.2,'excited'],[20.2,'base'],[23.2,'proud'],[26.5,'base']];
+ const propAt=[[0,''],[9.7,'bulb'],[11.4,''],[11.6,'magnifier'],[14.2,''],[14.4,'sign'],[17.0,''],[23.2,'clipboard'],[26.4,'']];
+ const stepAt=[[0,0],[5.8,1],[11.4,2],[17.0,3],[20.0,0]];
+ const typing=[['#b1t','노을 느낌으로 바꿔 줘',6.2,0.9],['#b2t','배경만 노을로 바꿔 줘.',8.9,0.8],['#b2u','얼굴이랑 머리, 옷은',9.7,0.6],['#b2v','그대로 둬.',10.3,0.35]];
+ const pick=(arr,t)=>{let v=arr[0][1];for(const [s,k] of arr) if(t>=s) v=k;return v;};
+ const clock={t:0};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>{
+   const t=clock.t;
+   const m=pick(moodAt,t);document.querySelectorAll('#slime img.f').forEach(i=>i.classList.toggle('on',i.id==='m_'+m));
+   const p=pick(propAt,t);document.querySelectorAll('#slime img.prop').forEach(i=>i.style.opacity=(i.id==='p_'+p)?1:0);
+   const s=pick(stepAt,t);$('#step').style.opacity=s?1:0;if(s)$('#stepN').textContent=s;
+   for(const [id,txt,st,du] of typing){const n=Math.max(0,Math.min(txt.length,Math.floor((t-st)/du*txt.length)));$(id).textContent=txt.slice(0,n);}
+ }},0);
+
+ const S='#slime',SH='#shadow';
+ const hop=(t,n,h=60,d=0.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+   tl.to(S,{y:-h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+     .to(S,{y:0,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+     .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+     .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+     .to(SH,{scale:.7,opacity:.5,duration:d*.45},s).to(SH,{scale:1,opacity:1,duration:d*.4},s+d*.45);}};
+ const squash=t=>tl.to(S,{scaleY:.82,scaleX:1.14,duration:.07},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.07);
+ const capIn=(a,b,t)=>{tl.set(a+','+b,{yPercent:110},0).to(a,{yPercent:0,duration:.38,ease:'power3.out'},t).to(b,{yPercent:0,duration:.42,ease:'power3.out'},t+.28);};
+ const capOut=(a,b,t)=>{tl.to([a,b],{yPercent:-110,duration:.26,ease:'power3.in',stagger:.04},t);};
+ const show=(id,t)=>tl.set(id,{opacity:1},t);
+ const hide=(id,t,d=.25)=>tl.to(id,{opacity:0,duration:d},t);
+ const pop=(id,t,from={scale:.3})=>tl.fromTo(id,Object.assign({opacity:0},from),{opacity:1,scale:1,duration:.35,ease:'back.out(2.2)'},t);
+ tl.to('#dots',{x:40,y:40,duration:D,ease:'none'},0);
+ // all caption blocks start hidden lines
+ ['#cap1','#cap2','#cap3','#cap4','#cap5','#cap6','#cap7','#cap8','#cap9','#cap10'].forEach(c=>tl.set(c,{opacity:1},0));
+
+ // ===== S1 hook 0-3.0
+ tl.set(S,{y:-1500}).set(SH,{scale:.2,opacity:0});
+ tl.to(S,{y:0,duration:.42,ease:'power3.in'},0.05).to(SH,{scale:1,opacity:1,duration:.42,ease:'power3.in'},0.05);squash(.47);
+ tl.set('#h1,#h2',{yPercent:0},0); // visible at 0s
+ tl.from('#h2',{scale:1.15,duration:.45,ease:'back.out(2)'},0.1);
+ tl.set('#cutr',{attr:{x:16,width:16}},0);
+ tl.set(['#lbA','#lbB','#divider'],{opacity:1},0);
+ tl.to('#cutr',{attr:{x:9,width:23},duration:.55,ease:'sine.inOut'},0.4).to('#divider',{x:-118,duration:.55,ease:'sine.inOut'},0.4)
+   .to('#cutr',{attr:{x:22,width:10},duration:.6,ease:'sine.inOut'},0.95).to('#divider',{x:101,duration:.6,ease:'sine.inOut'},0.95)
+   .to('#cutr',{attr:{x:16,width:16},duration:.4,ease:'sine.inOut'},1.55).to('#divider',{x:0,duration:.4,ease:'sine.inOut'},1.55);
+ tl.fromTo('#stOK',{scale:2.4,opacity:0,rotation:-18},{scale:1,opacity:1,rotation:-8,duration:.3,ease:'power4.in'},1.7)
+   .to('#cam',{x:12,duration:.04,yoyo:true,repeat:5},2.0);
+ tl.fromTo('#badge',{scale:0,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(2.5)'},1.2);
+ hop(2.1,1,50);
+ tl.to(['#stOK','#badge','#lbA','#lbB','#divider'],{opacity:0,duration:.2},2.8);
+ capOut('#h1','#h2',2.75);
+
+ // ===== S2 problem 3.0-5.8
+ tl.set('#cutr',{attr:{x:0,width:32}},3.0).set('#face2',{attr:{opacity:1}},3.0).set('#face1',{attr:{opacity:0}},3.0);
+ tl.fromTo('#photoWrap',{scale:1},{scale:1.08,duration:2.45,ease:'none'},3.0);
+ capIn('#q1','#q2',3.05);
+ tl.to('#face2',{attr:{opacity:0},duration:.08,yoyo:true,repeat:3},3.15).set('#face2',{attr:{opacity:1}},3.5);
+ pop('#pin1',3.9);pop('#pin2',4.15);
+ tl.to(S,{x:-14,duration:.06,yoyo:true,repeat:5},3.6);
+ tl.to(['#pin1','#pin2'],{opacity:0,duration:.2},5.5);
+ capOut('#q1','#q2',5.5);
+ tl.to('#photoWrap',{scale:.6,opacity:0,y:-80,duration:.3,ease:'power2.in'},5.5);
+
+ // ===== S3 tip1 bad 5.8-8.6
+ show('#chatWrap',5.8);
+ tl.fromTo('#chat',{y:300,opacity:0},{y:0,opacity:1,duration:.45,ease:'back.out(1.4)'},5.8);
+ capIn('#t1a','#t1b',5.85);
+ tl.fromTo('#b1',{scale:.6,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(2)',transformOrigin:'100% 100%'},6.05);
+ tl.fromTo('#stWhere',{scale:2.4,opacity:0,rotation:16},{scale:1,opacity:1,rotation:-6,duration:.3,ease:'power4.in'},7.3)
+   .to('#cam',{x:12,duration:.04,yoyo:true,repeat:5},7.6);
+ tl.to(S,{x:-200,duration:.4,ease:'power2.inOut'},6.2).to(SH,{x:-200,duration:.4,ease:'power2.inOut'},6.2);
+ capOut('#t1a','#t1b',8.35);
+
+ // ===== S4 tip1 good 8.6-11.4
+ tl.to('#stWhere',{opacity:0,duration:.2},8.5).to('#b1',{opacity:.45,y:-20,duration:.3},8.6);
+ capIn('#t1c','#t1d',8.65);
+ tl.fromTo('#b2',{scale:.6,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(2)',transformOrigin:'100% 100%'},8.75);
+ const mk={v:0};tl.fromTo(mk,{v:0},{v:1,duration:.45,ease:'power2.out',onUpdate:()=>$('#mk').style.setProperty('--mk',mk.v)},10.75);
+ tl.fromTo('#ck',{scale:2,opacity:0},{scale:1,opacity:1,duration:.3,ease:'power4.in'},10.95);
+ tl.to(S,{x:200,duration:.45,ease:'power2.inOut'},9.6).to(SH,{x:200,duration:.45,ease:'power2.inOut'},9.6);hop(10.1,1,70);
+ capOut('#t1c','#t1d',11.15);
+ tl.to('#chatWrap',{opacity:0,duration:.25},11.15);
+
+ // ===== S5 tip2 click 11.4-14.2
+ tl.set('#face2',{attr:{opacity:0}},11.4).set('#face1',{attr:{opacity:1}},11.4).set('#cutr',{attr:{x:0,width:0}},11.4);
+ tl.fromTo('#photoWrap',{scale:.7,opacity:0,y:120},{scale:1,opacity:1,y:0,duration:.45,ease:'back.out(1.6)',immediateRender:false},11.4);
+ capIn('#t2a','#t2b',11.45);
+ show('#chipsA',11.4);pop('#cA1',11.7);pop('#cA2',11.85);
+ tl.set('#cursor',{x:900,y:1300,opacity:0},11.4).to('#cursor',{opacity:1,duration:.15},11.8)
+   .to('#cursor',{x:384,y:800,duration:.6,ease:'power2.inOut'},11.85)
+   .to('#cursor',{scale:.85,duration:.08,yoyo:true,repeat:1},12.5);
+ tl.fromTo('#click',{scale:.2,opacity:1},{scale:1.4,opacity:0,duration:.5,ease:'power2.out'},12.55);
+ pop('#cmt',12.7,{scale:.4,y:20});
+ tl.to('#cutr',{attr:{width:32},duration:.6,ease:'power2.inOut'},13.1);
+ tl.to(S,{x:-230,duration:.4,ease:'power2.inOut'},11.5).to(SH,{x:-230,duration:.4,ease:'power2.inOut'},11.5);
+ tl.to('#cursor',{opacity:0,duration:.2},13.8);
+ capOut('#t2a','#t2b',13.95);hide('#chipsA',13.95);
+
+ // ===== S6 caution 14.2-17.0
+ tl.to('#cmt',{opacity:0,duration:.2},14.1);
+ capIn('#t2c','#t2d',14.25);
+ tl.fromTo('#sel',{scale:.5,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(2)'},14.4);
+ tl.to('#photoWrap',{scale:1.06,duration:.4,ease:'power2.out'},14.9);
+ tl.fromTo('#outQ',{scale:.4,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(2.5)'},15.2)
+   .to('#outQ',{scale:1.08,duration:.3,yoyo:true,repeat:3,ease:'sine.inOut'},15.55);
+ show('#chipsB',15.6);pop('#cB1',15.7);
+ tl.to(S,{x:0,duration:.4,ease:'power2.inOut'},14.3).to(SH,{x:0,duration:.4,ease:'power2.inOut'},14.3);
+ capOut('#t2c','#t2d',16.75);hide('#chipsB',16.75);
+ tl.to(['#sel','#outQ'],{opacity:0,duration:.2},16.75).to('#photoWrap',{scale:1,duration:.3},16.75);
+
+ // ===== S7 tip3 brush 17.0-20.0
+ capIn('#t3a','#t3b',17.05);
+ tl.fromTo('#bezel',{opacity:0,scale:1.25},{opacity:1,scale:1,duration:.4,ease:'back.out(1.5)'},17.05);
+ show('#chipsC',17.0);pop('#cC1',17.35);pop('#cC2',18.9);
+ tl.to('#stroke',{attr:{'stroke-dashoffset':0},duration:.9,ease:'power1.inOut'},17.8);
+ tl.to('#bin',{attr:{opacity:0},duration:.35},18.85).to('#stroke',{attr:{opacity:0},duration:.35},18.85);
+ tl.to(S,{x:230,duration:.4,ease:'power2.inOut'},17.2).to(SH,{x:230,duration:.4,ease:'power2.inOut'},17.2);hop(19.0,1,70);
+ capOut('#t3a','#t3b',19.75);hide('#chipsC',19.75);
+ tl.to('#bezel',{opacity:0,duration:.25},19.75);
+
+ // ===== S8 split edits 20.0-23.0
+ capIn('#t4a','#t4b',20.05);
+ show('#chipsD',20.0);pop('#cD1',20.15);pop('#cD2',20.3);pop('#cD3',20.45);
+ tl.set('#cD1',{className:'chip on'},20.6).to('#photoWrap',{scale:1.04,duration:.15,yoyo:true,repeat:1},20.6);
+ tl.set('#cD2',{className:'chip on'},21.4).to('#warm',{attr:{opacity:.22},duration:.4},21.4);
+ tl.set('#cD3',{className:'chip on'},22.2).to('#shirt2',{attr:{opacity:1},duration:.4},22.2);
+ tl.fromTo('#note',{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:'back.out(2)'},21.0);
+ tl.to(S,{x:0,duration:.4,ease:'power2.inOut'},20.1).to(SH,{x:0,duration:.4,ease:'power2.inOut'},20.1);
+ capOut('#t4a','#t4b',22.75);hide('#chipsD',22.75);
+ tl.to('#photoWrap',{opacity:0,scale:.7,duration:.3,ease:'power2.in'},22.75);
+
+ // ===== S9 summary 23.0-26.4
+ show('#chkWrap',23.0);
+ capIn('#t5a','#t5b',23.05);
+ ['#r1','#r2','#r3'].forEach((r,k)=>{
+   tl.fromTo(r,{x:-140,opacity:0},{x:0,opacity:1,duration:.3,ease:'power3.out'},23.1+k*.15)
+     .fromTo(r+' svg',{opacity:0,scale:2},{opacity:1,scale:1,duration:.2,ease:'power4.in'},23.5+k*.4);
+ });
+ hop(23.6,3,55,.45);
+ tl.to('#chkWrap',{scale:1.04,duration:1.6,ease:'none',transformOrigin:'50% 50%'},24.6);
+ capOut('#t5a','#t5b',26.15);
+ tl.to('#chkWrap',{opacity:0,duration:.25},26.15);
+
+ // ===== S10 outro 26.4-29.6
+ show('#saveWrap',26.4);
+ capIn('#t6a','#t6b',26.45);
+ tl.fromTo('#save',{scale:.4,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(2)'},26.5);
+ tl.fromTo('#saveLb',{opacity:0,y:20},{opacity:1,y:0,duration:.3},26.7);
+ tl.set('#cursor',{x:880,y:1180,opacity:0},26.4).to('#cursor',{opacity:1,duration:.15},26.9)
+   .to('#cursor',{x:560,y:900,duration:.55,ease:'power2.inOut'},27.0)
+   .to('#cursor',{scale:.85,duration:.08,yoyo:true,repeat:1},27.6);
+ tl.to('#bmkFill',{attr:{opacity:1},duration:.15},27.65).to('#save',{scale:1.12,duration:.12,yoyo:true,repeat:1},27.65)
+   .to('#save',{borderColor:'#FFD166',duration:.2},27.65);
+ hop(27.9,2,80,.45);
+ tl.to('#cam',{scale:1.12,duration:1.0,ease:'power2.in'},28.5);
+ tl.to('#cursor',{opacity:0,duration:.2},28.4);
+
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>
