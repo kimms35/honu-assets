@@ -1,0 +1,63 @@
+{
+ "slug": "github-ai-skill-repos-4",
+ "source": [
+  "GitHub 저장소 README·CHANGELOG (kajisho5/ffmpeg-skill, google-labs-code/stitch-skills, obsidianmd/obsidian-skills, mvanhorn/last30days-skill)",
+  "2026-12-21 확인"
+ ],
+ "hook": {
+  "lines": [
+   "깃허브 AI 스킬 레포 4개,",
+   "말로 영상까지 잘라요"
+  ]
+ },
+ "scenes": [
+  [
+   0,
+   "깃허브 AI 스킬 레포 4개, / 말로 영상까지 잘라요 (레포 카드 4장: 영상·디자인·노트·리서치)"
+  ],
+  [
+   3.0,
+   "① ffmpeg-skill / 영상 자르기·자막을 말로 (타임라인 자르기, 자막 생김)"
+  ],
+  [
+   5.8,
+   "도구가 41개, / API 키 없이 내 컴퓨터에서 (41 카운트, 클라우드·API 키 취소선)"
+  ],
+  [
+   8.6,
+   "설치는 명령 한 줄, / FFmpeg은 따로 깔아요 (npx ffmpeg-skill setup, FFmpeg 6.1·Python 3.10 이상, MCP 서버 기본 12개 도구)"
+  ],
+  [
+   11.4,
+   "② stitch-skills / Stitch 디자인을 코드로 (디자인 → 코드 화면)"
+  ],
+  [
+   14.2,
+   "스킬은 16개, 근데 / Stitch API 키가 필요해요 (구글 공식 지원 제품 아님)"
+  ],
+  [
+   17.0,
+   "③ obsidian-skills / 옵시디언 노트를 AI가 써요 (노트 화면, 스킬 7개)"
+  ],
+  [
+   19.8,
+   "클로드 코드에선 / 플러그인 명령 두 줄 (marketplace add, install)"
+  ],
+  [
+   22.6,
+   "④ last30days-skill / 최근 30일 글을 정리해요 (Reddit·X·YouTube·GitHub → 출처 붙은 정리)"
+  ],
+  [
+   25.4,
+   "5.0부터 유료 연결도 생겨서 / 켜기 전에 요금 확인 (v5.0.0 12월 18일, 요금 확인 도장)"
+  ],
+  [
+   28.2,
+   "스킬 레포 4개, / 일단 저장해 두세요 (4개 목록, 저장 버튼)"
+  ]
+ ],
+ "music": {
+  "mood": "playful",
+  "seed": "github-ai-skill-repos-4"
+ }
+}

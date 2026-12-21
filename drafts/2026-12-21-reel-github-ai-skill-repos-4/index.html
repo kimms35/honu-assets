@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--paper:#FFF4E2;--ink:#23203A;--dim:rgba(35,32,58,.55);--card:#FFFFFF;--line:#23203A;
+ --or:#FF6A3D;--tl:#16A88C;--yl:#FFC94A;--pk:#FF8FB1;--bl:#5B7CFA}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--paper)}
+#cam{position:absolute;inset:0;transform-origin:50% 60%}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(35,32,58,.06) 2px,transparent 2px),linear-gradient(90deg,rgba(35,32,58,.06) 2px,transparent 2px);background-size:60px 60px}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.src{position:absolute;right:64px;top:146px;font-size:28px;font-weight:700;color:var(--dim);text-align:right;line-height:1.25}
+.cap{position:absolute;left:40px;right:40px;top:250px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14}
+.cap .l{display:block;overflow:hidden;padding:6px 0}
+.cap .l span{display:inline-block}
+.c1{font-size:84px}.c2{font-size:94px}
+.o{color:var(--or)}.t{color:var(--tl)}
+/* progress */
+.prog{position:absolute;left:0;right:0;top:560px;display:flex;justify-content:center;align-items:center;gap:16px}
+.prog i{width:90px;height:22px;border-radius:11px;border:4px solid var(--ink);background:#fff;display:block}
+.prog i.on{background:var(--or)}
+.prog b{font-size:44px;font-weight:900;margin-left:14px;min-width:90px}
+/* window */
+.win{position:absolute;left:70px;top:640px;width:940px;height:620px;border-radius:30px;background:var(--card);border:5px solid var(--line);box-shadow:14px 16px 0 var(--ink);overflow:hidden}
+.wbar{position:absolute;left:0;right:0;top:0;height:84px;border-bottom:5px solid var(--line);display:flex;align-items:center;padding:0 26px;gap:12px;background:#FFE6C7}
+.wbar i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);display:block}
+.repo{margin-left:18px;font-size:40px;font-weight:900;letter-spacing:-1px}
+.repo small{font-weight:700;color:var(--dim)}
+.wbody{position:absolute;left:0;right:0;top:84px;bottom:0}
+.sc{position:absolute;inset:0;padding:36px 40px;opacity:0;visibility:hidden}
+.lbl{position:absolute;right:34px;bottom:22px;font-size:34px;font-weight:700;color:rgba(35,32,58,.38)}
+.px{shape-rendering:crispEdges;image-rendering:pixelated}
+/* S1 fan */
+.mini{position:absolute;width:300px;height:190px;border-radius:22px;border:5px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:40px;font-weight:900;box-shadow:8px 8px 0 var(--ink)}
+.mini svg{width:76px;height:76px}
+/* video timeline */
+.vid{position:absolute;left:40px;right:40px;top:40px;height:230px;border-radius:18px;background:#2B2840;border:4px solid var(--ink);overflow:hidden}
+.vid .play{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px}
+.subt{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:36px;font-weight:900;color:#fff;background:rgba(0,0,0,.55);padding:4px 18px;border-radius:10px;white-space:nowrap;opacity:0}
+.track{position:absolute;left:40px;right:40px;top:310px;height:100px;border-radius:14px;background:#EFE7DA;border:4px solid var(--ink);overflow:hidden}
+.clip{position:absolute;top:10px;height:72px;border-radius:10px;border:4px solid var(--ink)}
+.cutline{position:absolute;left:470px;top:290px;width:8px;height:140px;background:var(--or);border-radius:4px;opacity:0}
+.sci{position:absolute;left:430px;top:226px;width:90px;height:90px;opacity:0}
+/* big number */
+.big{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:250px;font-weight:900;letter-spacing:-8px;line-height:1;color:var(--or)}
+.big small{font-size:70px;letter-spacing:-2px;color:var(--ink);margin-left:8px}
+.chips{position:absolute;left:0;right:0;top:330px;display:flex;justify-content:center;gap:22px}
+.chip{font-size:42px;font-weight:900;padding:14px 28px;border-radius:40px;border:4px solid var(--ink);background:#fff;white-space:nowrap;position:relative}
+.chip .x{position:absolute;left:12px;right:12px;top:50%;height:7px;margin-top:-3px;background:var(--or);border-radius:4px;transform-origin:0 50%}
+/* terminal */
+.term{position:absolute;left:40px;right:40px;top:40px;border-radius:18px;background:#2B2840;border:4px solid var(--ink);padding:26px 30px;color:#fff;font-size:42px;font-weight:800;line-height:1.5;min-height:200px}
+.term .g{color:#7EF0C0}
+.cur{display:inline-block;width:6px;height:44px;background:#fff;vertical-align:-6px;margin-left:4px}
+.warn{position:absolute;left:40px;right:40px;top:300px;border-radius:18px;border:4px dashed var(--or);padding:22px 28px;font-size:42px;font-weight:900;background:#FFF0E8;opacity:0}
+/* design -> code */
+.dz{position:absolute;left:40px;top:40px;width:380px;height:400px;border-radius:18px;border:4px solid var(--ink);background:#F6F2FF;padding:22px}
+.dz div{border-radius:10px;margin-bottom:16px}
+.arrowR{position:absolute;left:432px;top:200px;width:80px;height:80px}
+.cz{position:absolute;left:520px;top:40px;width:380px;height:400px;border-radius:18px;border:4px solid var(--ink);background:#2B2840;padding:26px 24px;color:#fff;font-size:36px;font-weight:800;line-height:1.55}
+.cz .k{color:var(--pk)}.cz .s{color:#7EF0C0}
+.key{position:absolute;left:150px;top:90px;width:640px;height:150px;border-radius:24px;border:5px solid var(--ink);background:var(--yl);display:flex;align-items:center;justify-content:center;gap:24px;font-size:52px;font-weight:900}
+.key svg{width:90px;height:90px}
+.note2{position:absolute;left:0;right:0;text-align:center;font-size:38px;font-weight:800;color:var(--dim)}
+.cnt{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:56px;font-weight:900}
+/* note */
+.nt{position:absolute;left:40px;right:40px;top:36px;height:430px;border-radius:18px;border:4px solid var(--ink);background:#FFFDF7;padding:26px 30px;font-size:42px;font-weight:800;line-height:1.6}
+.nt .h{font-size:50px;font-weight:900}
+.lk{color:#7A4CF0;background:rgba(122,76,240,.12);border-radius:8px;padding:0 6px}
+.tagc{color:var(--tl)}
+.nline{opacity:0}
+/* research */
+.srcs{position:absolute;left:40px;top:40px;display:flex;flex-direction:column;gap:18px}
+.sp{width:250px;height:80px;border-radius:16px;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;opacity:0}
+.rep{position:absolute;left:380px;top:40px;width:480px;height:430px;border-radius:18px;border:4px solid var(--ink);background:#fff;padding:24px 26px}
+.rep .rt{font-size:44px;font-weight:900;margin-bottom:16px}
+.rl{height:26px;border-radius:13px;background:#E3DCCF;margin-bottom:22px;position:relative;transform-origin:0 50%}
+.rl b{position:absolute;right:-6px;top:-10px;font-size:34px;font-weight:900;color:var(--bl);background:#fff;padding:0 4px}
+/* paid */
+.bill{position:absolute;left:230px;top:30px;width:480px;height:420px;border-radius:18px;border:5px solid var(--ink);background:#fff;padding:26px 30px}
+.bill .bt{font-size:46px;font-weight:900;text-align:center;margin-bottom:20px}
+.bill .br{display:flex;justify-content:space-between;font-size:40px;font-weight:800;padding:12px 0;border-bottom:3px dashed rgba(35,32,58,.25)}
+.chk{position:absolute;left:600px;top:440px;font-size:44px;font-weight:900;padding:10px 22px;border:6px solid var(--or);color:var(--or);border-radius:14px;background:#fff;opacity:0;white-space:nowrap}
+/* outro */
+.sum{position:absolute;left:40px;right:40px;top:30px}
+.sum div{display:flex;align-items:center;gap:20px;height:84px;margin-bottom:14px;padding:0 26px;border-radius:18px;border:4px solid var(--ink);background:#fff;font-size:40px;font-weight:900;opacity:0}
+.sum div span{font-size:34px;color:var(--dim);font-weight:800;margin-left:auto}
+.save{position:absolute;left:50%;top:420px;width:300px;height:92px;margin-left:-150px;border-radius:46px;background:var(--yl);border:5px solid var(--ink);font-size:46px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:16px;opacity:0}
+.save svg{width:38px;height:46px}
+.cursor{position:absolute;left:600px;top:450px;width:70px;height:90px;opacity:0}
+/* stage */
+.floor{position:absolute;left:200px;right:200px;top:1522px;height:6px;border-radius:3px;background:rgba(35,32,58,.18)}
+#slime{position:absolute;left:412px;top:1298px;width:256px;height:224px;transform-origin:50% 100%}
+#slime img.f{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+.shadow{position:absolute;left:440px;top:1508px;width:200px;height:26px;border-radius:50%;background:rgba(35,32,58,.25)}
+.wipe{position:absolute;top:-300px;left:0;width:1600px;height:2600px;transform:translateX(-1900px) rotate(-12deg);
+ background:repeating-linear-gradient(90deg,var(--or) 0 70px,var(--yl) 70px 140px)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31.0" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="grid"></div>
+ <div class="blob" id="bl1" style="left:-120px;top:900px;width:420px;height:420px;background:#FFC94A"></div>
+ <div class="blob" id="bl2" style="right:-140px;top:420px;width:460px;height:460px;background:#FF8FB1"></div>
+ <div style="position:absolute;left:52px;top:140px;width:276px;height:52px;border-radius:14px;background:#23203A"></div><svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src">GitHub 저장소 README·변경 기록<br>2026-12-21 확인</div>
+
+ <div class="cap" id="c1"><span class="l c1"><span>깃허브 AI 스킬 레포 4개,</span></span><span class="l c2"><span>말로 <b class="o">영상</b>까지 잘라요</span></span></div>
+ <div class="cap" id="c2"><span class="l c1"><span>① ffmpeg-skill</span></span><span class="l c2"><span>영상 자르기·<b class="o">자막</b>을 말로</span></span></div>
+ <div class="cap" id="c3"><span class="l c1"><span>도구가 41개,</span></span><span class="l c2"><span><b class="t">API 키</b> 없이 내 컴퓨터에서</span></span></div>
+ <div class="cap" id="c4"><span class="l c1"><span>설치는 명령 한 줄,</span></span><span class="l c2"><span><b class="o">FFmpeg</b>은 따로 깔아요</span></span></div>
+ <div class="cap" id="c5"><span class="l c1"><span>② stitch-skills</span></span><span class="l c2"><span>Stitch 디자인을 <b class="t">코드</b>로</span></span></div>
+ <div class="cap" id="c6"><span class="l c1"><span>스킬은 16개, 근데</span></span><span class="l c2"><span><b class="o">Stitch API 키</b>가 필요해요</span></span></div>
+ <div class="cap" id="c7"><span class="l c1"><span>③ obsidian-skills</span></span><span class="l c2"><span>옵시디언 노트를 <b class="t">AI</b>가 써요</span></span></div>
+ <div class="cap" id="c8"><span class="l c1"><span>클로드 코드에선</span></span><span class="l c2"><span>플러그인 <b class="o">명령 두 줄</b></span></span></div>
+ <div class="cap" id="c9"><span class="l c1"><span>④ last30days-skill</span></span><span class="l c2"><span>최근 30일 글을 <b class="t">정리</b>해요</span></span></div>
+ <div class="cap" id="c10"><span class="l c1"><span>5.0부터 유료 연결도 생겨서</span></span><span class="l c2"><span>켜기 전에 <b class="o">요금</b> 확인</span></span></div>
+ <div class="cap" id="c11"><span class="l c1"><span>스킬 레포 4개,</span></span><span class="l c2"><span>일단 <b class="o">저장</b>해 두세요</span></span></div>
+
+ <div class="prog" id="prog"><i id="g1"></i><i id="g2"></i><i id="g3"></i><i id="g4"></i><b id="gn">0/4</b></div>
+
+ <div class="win" id="win">
+  <div class="wbar"><i style="background:#FF6A3D"></i><i style="background:#FFC94A"></i><i style="background:#16A88C"></i><span class="repo" id="repo">github.com</span></div>
+  <div class="wbody">
+   <!-- S1 -->
+   <div class="sc" id="t1" style="opacity:1;visibility:visible">
+    <div class="mini" id="m1" style="left:60px;top:40px;background:#FFE0D3"><svg class="px" viewBox="0 0 10 10"><rect x="0" y="2" width="7" height="6" fill="#23203A"/><rect x="7" y="3" width="3" height="4" fill="#23203A"/><rect x="2" y="4" width="2" height="2" fill="#FF6A3D"/></svg>영상</div>
+    <div class="mini" id="m2" style="left:520px;top:40px;background:#DDF5EE"><svg class="px" viewBox="0 0 10 10"><rect x="0" y="0" width="10" height="2" fill="#23203A"/><rect x="0" y="3" width="4" height="7" fill="#16A88C"/><rect x="5" y="3" width="5" height="3" fill="#23203A"/><rect x="5" y="7" width="5" height="3" fill="#23203A"/></svg>디자인</div>
+    <div class="mini" id="m3" style="left:60px;top:280px;background:#ECE3FF"><svg class="px" viewBox="0 0 10 10"><rect x="1" y="0" width="8" height="10" fill="#23203A"/><rect x="2" y="1" width="6" height="8" fill="#fff"/><rect x="3" y="2" width="4" height="1" fill="#7A4CF0"/><rect x="3" y="4" width="4" height="1" fill="#23203A"/><rect x="3" y="6" width="3" height="1" fill="#23203A"/></svg>노트</div>
+    <div class="mini" id="m4" style="left:520px;top:280px;background:#FFF1C9"><svg class="px" viewBox="0 0 10 10"><rect x="1" y="1" width="6" height="6" fill="#23203A"/><rect x="2" y="2" width="4" height="4" fill="#FFF1C9"/><rect x="6" y="6" width="2" height="2" fill="#23203A"/><rect x="8" y="8" width="2" height="2" fill="#23203A"/></svg>리서치</div>
+   </div>
+   <!-- S2 -->
+   <div class="sc" id="t2">
+    <div class="vid"><svg class="play px" viewBox="0 0 6 6"><rect x="1" y="0" width="1" height="6" fill="#fff"/><rect x="2" y="1" width="1" height="4" fill="#fff"/><rect x="3" y="2" width="1" height="2" fill="#fff"/></svg><div class="subt" id="subt">자막이 생겼어요</div></div>
+    <div class="track"><div class="clip" id="cl1" style="left:10px;width:430px;background:#FFB79E"></div><div class="clip" id="cl2" style="left:450px;width:400px;background:#A6E8D6"></div></div>
+    <div class="cutline" id="cut"></div>
+    <svg class="sci px" id="sci" viewBox="0 0 9 9"><rect x="0" y="0" width="3" height="3" fill="#23203A"/><rect x="1" y="1" width="1" height="1" fill="#fff"/><rect x="0" y="6" width="3" height="3" fill="#23203A"/><rect x="1" y="7" width="1" height="1" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#23203A"/><rect x="3" y="5" width="1" height="1" fill="#23203A"/><rect x="4" y="4" width="1" height="1" fill="#FF6A3D"/><rect x="5" y="3" width="4" height="1" fill="#23203A"/><rect x="5" y="5" width="4" height="1" fill="#23203A"/></svg>
+    <div class="lbl">// 설명용 화면</div>
+   </div>
+   <!-- S3 -->
+   <div class="sc" id="t3">
+    <div class="big"><span id="n41">0</span><small>개 도구</small></div>
+    <div class="chips"><div class="chip" id="ch1">클라우드<i class="x" id="x1"></i></div><div class="chip" id="ch2">API 키<i class="x" id="x2"></i></div></div>
+    <div class="note2" style="top:470px">MIT 라이선스 · 로컬 실행</div>
+   </div>
+   <!-- S4 -->
+   <div class="sc" id="t4">
+    <div class="term"><span class="g">$ </span><span id="ty4"></span><span class="cur"></span><br><span id="ok4" style="opacity:0;color:#FFC94A">FFmpeg 6.1 이상 · Python 3.10 이상</span></div>
+    <div class="warn" id="w4">MCP 서버도 들어 있어요 (기본 12개 도구)</div>
+   </div>
+   <!-- S5 -->
+   <div class="sc" id="t5">
+    <div class="dz"><div style="height:60px;background:#C9B8FF"></div><div style="height:150px;background:#fff;border:4px solid #23203A"></div><div style="height:50px;width:60%;background:#FF8FB1"></div><div style="height:50px;width:80%;background:#E3DCCF"></div></div>
+    <svg class="arrowR px" id="ar5" viewBox="0 0 8 8"><rect x="0" y="3" width="5" height="2" fill="#23203A"/><rect x="4" y="1" width="1" height="6" fill="#23203A"/><rect x="5" y="2" width="1" height="4" fill="#23203A"/><rect x="6" y="3" width="1" height="2" fill="#23203A"/></svg>
+    <div class="cz"><div class="cl"><span class="k">export</span> function</div><div class="cl">&nbsp;Card() {</div><div class="cl">&nbsp;&nbsp;<span class="k">return</span> (</div><div class="cl">&nbsp;&nbsp;&nbsp;<span class="s">&lt;div&gt;</span>…</div><div class="cl">&nbsp;&nbsp;)</div><div class="cl">}</div></div>
+    <div class="lbl">// 설명용 화면</div>
+   </div>
+   <!-- S6 -->
+   <div class="sc" id="t6">
+    <div class="key" id="key6"><svg class="px" viewBox="0 0 10 6"><rect x="0" y="0" width="4" height="6" fill="#23203A"/><rect x="1" y="2" width="2" height="2" fill="#FFC94A"/><rect x="4" y="2" width="6" height="2" fill="#23203A"/><rect x="7" y="4" width="1" height="2" fill="#23203A"/><rect x="9" y="4" width="1" height="2" fill="#23203A"/></svg>Stitch API 키</div>
+    <div class="cnt" id="cnt6">디자인 · 빌드 · 도구 묶음</div>
+    <div class="note2" style="top:420px">구글이 공식 지원하는 제품은 아니에요</div>
+   </div>
+   <!-- S7 -->
+   <div class="sc" id="t7">
+    <div class="nt"><div class="h nline" id="nl1"># 회의 메모</div><div class="nline" id="nl2">다음 할 일은 <span class="lk">[[출시 계획]]</span></div><div class="nline" id="nl3"><span class="tagc">#앱</span> <span class="tagc">#아이디어</span></div><div class="nline" id="nl4">스킬 7개 · 베이스·캔버스까지</div></div>
+    <div class="lbl">// 설명용 화면</div>
+   </div>
+   <!-- S8 -->
+   <div class="sc" id="t8">
+    <div class="term" style="font-size:38px"><span class="g">&gt; </span><span id="ty8a"></span><br>&nbsp;&nbsp;<span id="ty8c"></span><br><span class="g">&gt; </span><span id="ty8b"></span><br>&nbsp;&nbsp;<span id="ty8d"></span><span class="cur"></span></div>
+    <div class="note2" style="top:410px">다른 에이전트는 npx skills add 로</div>
+   </div>
+   <!-- S9 -->
+   <div class="sc" id="t9">
+    <div class="srcs"><div class="sp" id="sp1" style="background:#FFE0D3">Reddit</div><div class="sp" id="sp2" style="background:#E3E9FF">X</div><div class="sp" id="sp3" style="background:#FFF1C9">YouTube</div><div class="sp" id="sp4" style="background:#DDF5EE">GitHub</div></div>
+    <div class="rep"><div class="rt">최근 30일 정리</div><div class="rl" id="r1"><b>[1]</b></div><div class="rl" id="r2" style="width:80%"><b>[2]</b></div><div class="rl" id="r3" style="width:90%"><b>[3]</b></div><div class="rl" id="r4" style="width:65%"><b>[4]</b></div></div>
+    <div class="lbl">// 설명용 화면</div>
+   </div>
+   <!-- S10 -->
+   <div class="sc" id="t10">
+    <div class="bill"><div class="bt">v5.0.0 · 12월 18일</div><div class="br"><span>유료 연결</span><span>새로 생김</span></div><div class="br"><span>처음 실행</span><span>로그인 권유</span></div><div class="br"><span>쓴 만큼</span><span>잔액 차감</span></div></div>
+    <div class="chk" id="chk10">요금 확인!</div>
+   </div>
+   <!-- S11 -->
+   <div class="sc" id="t11">
+    <div class="sum"><div id="u1">영상 편집<span>ffmpeg-skill</span></div><div id="u2">디자인→코드<span>stitch-skills</span></div><div id="u3">노트<span>obsidian-skills</span></div><div id="u4">리서치<span>last30days</span></div></div>
+    <div class="save" id="save"><svg class="px" viewBox="0 0 5 6"><path d="M0 0h5v6L3 4.5H2L0 6z" fill="#23203A"/></svg>저장</div>
+    <svg class="cursor px" id="cur" viewBox="0 0 7 9"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1H4v1H3v1H2v1H1v-1H0z" fill="#23203A"/><path d="M1 2h1v1h1v1h1v1h1v1H3v1H2v1H1z" fill="#fff"/></svg>
+   </div>
+  </div>
+ </div>
+
+ <div class="floor"></div>
+ <div class="shadow" id="shadow"></div>
+ <div id="slime">
+  <img class="f on" id="m_base" src="slime/base.png"><img class="f" id="m_star" src="slime/star.png"><img class="f" id="m_excited" src="slime/excited.png"><img class="f" id="m_think" src="slime/think.png"><img class="f" id="m_glint" src="slime/glint.png"><img class="f" id="m_serious" src="slime/serious.png"><img class="f" id="m_smile" src="slime/smile.png"><img class="f" id="m_wink" src="slime/wink.png"><img class="f" id="m_surprise" src="slime/surprise.png"><img class="f" id="m_doubt" src="slime/doubt.png"><img class="f" id="m_proud" src="slime/proud.png">
+  <img class="prop" id="p_trophy" src="props/trophy.png"><img class="prop" id="p_hat" src="props/hat.png"><img class="prop" id="p_sign" src="props/sign.png"><img class="prop" id="p_magnifier" src="props/magnifier.png">
+ </div>
+</div>
+<div class="wipe" id="wipe"></div>
+</div>
+
+<script>
+(function(){
+ const D=31.0;
+ const tl=gsap.timeline({paused:true});
+ const T=[0,3.0,5.8,8.6,11.4,14.2,17.0,19.8,22.6,25.4,28.2,D];
+ const moodAt=[[0,'base'],[1.2,'excited'],[2.6,'base'],[4.2,'glint'],[5.6,'base'],[6.6,'star'],[8.0,'base'],[9.6,'think'],[11.2,'base'],[12.6,'smile'],[14.0,'base'],[14.8,'serious'],[16.8,'base'],[18.2,'wink'],[19.6,'base'],[23.6,'surprise'],[25.2,'base'],[26.2,'doubt'],[28.0,'base'],[29.6,'proud']];
+ const propAt=[[0.3,2.8,'trophy'],[8.8,11.2,'hat'],[14.4,16.9,'sign'],[25.6,28.0,'magnifier']];
+ const repoAt=[[0,'github.com · AI 스킬'],[3.0,'kajisho5/ffmpeg-skill'],[11.4,'google-labs-code/stitch-skills'],[17.0,'obsidianmd/obsidian-skills'],[22.6,'mvanhorn/last30days-skill'],[28.2,'오늘의 스킬 레포 4개']];
+ const progAt=[[0,0],[3.0,1],[11.4,2],[17.0,3],[22.6,4]];
+ const typed=[['ty4',8.9,9.9,'npx ffmpeg-skill setup'],['ty8a',20.0,20.4,'claude plugin marketplace add'],['ty8c',20.4,20.9,'obsidianmd/obsidian-skills'],['ty8b',21.0,21.35,'claude plugin install'],['ty8d',21.35,21.8,'obsidian@obsidian-skills']];
+ const clock={t:0};
+ const draw=t=>{
+  let m='base';for(const [s,k] of moodAt) if(t>=s) m=k;
+  document.querySelectorAll('#slime img.f').forEach(i=>i.classList.toggle('on',i.id==='m_'+m));
+  document.querySelectorAll('#slime .prop').forEach(i=>{let on=false;for(const [a,b,k] of propAt) if(t>=a&&t<b&&i.id==='p_'+k) on=true;i.style.opacity=on?1:0;});
+  let r='';for(const [s,k] of repoAt) if(t>=s) r=k;document.getElementById('repo').textContent=r;
+  let g=0;for(const [s,k] of progAt) if(t>=s) g=k;
+  for(let n=1;n<=4;n++) document.getElementById('g'+n).classList.toggle('on',n<=g);
+  document.getElementById('gn').textContent=g+'/4';
+  for(const [id,a,b,s] of typed){const p=Math.max(0,Math.min(1,(t-a)/(b-a)));document.getElementById(id).textContent=s.slice(0,Math.round(p*s.length));}
+  const p41=Math.max(0,Math.min(1,(t-6.0)/0.9));document.getElementById('n41').textContent=Math.round(41*(1-Math.pow(1-p41,3)));
+ };
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>draw(clock.t)},0);
+
+ const S='#slime',SH='#shadow';
+ const hop=(t,n,h=60,d=.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+  tl.to(S,{y:-h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+    .to(S,{y:0,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+    .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+    .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+    .to(SH,{scale:.7,opacity:.5,duration:d*.45},s).to(SH,{scale:1,opacity:1,duration:d*.4},s+d*.45);}};
+ const squash=t=>tl.to(S,{scaleY:.82,scaleX:1.14,duration:.08},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.08);
+
+ // background drift (never static)
+ tl.to('#bl1',{x:160,y:-120,duration:D,ease:'sine.inOut'},0).to('#bl2',{x:-140,y:160,duration:D,ease:'sine.inOut'},0);
+
+ for(let n=1;n<=11;n++){
+  const a=T[n-1],b=T[n];
+  if(n>1) tl.fromTo('#c'+n+' .l > span',{yPercent:115},{yPercent:0,duration:.34,stagger:.18,ease:'power3.out'},a+.02);
+  if(n<11) tl.to('#c'+n+' .l > span',{yPercent:-115,duration:.2,stagger:.03,ease:'power3.in'},b-.24);
+  if(n>1) tl.fromTo('#t'+n,{autoAlpha:0,x:60},{autoAlpha:1,x:0,duration:.3,ease:'power3.out'},a+.02);
+  if(n<11) tl.to('#t'+n,{autoAlpha:0,x:-60,duration:.2,ease:'power2.in'},b-.22);
+  tl.fromTo('#cam',{scale:1},{scale:1.025,duration:b-a,ease:'none'},a);
+ }
+ tl.set('#c1 .l > span',{yPercent:0},0);
+ tl.fromTo('#prog i',{scale:1},{scale:1.18,duration:.12,yoyo:true,repeat:1,stagger:.04},3.05)
+   .fromTo('#prog i',{scale:1},{scale:1.18,duration:.12,yoyo:true,repeat:1,stagger:.04,immediateRender:false},11.45)
+   .fromTo('#prog i',{scale:1},{scale:1.18,duration:.12,yoyo:true,repeat:1,stagger:.04,immediateRender:false},17.05)
+   .fromTo('#prog i',{scale:1},{scale:1.18,duration:.12,yoyo:true,repeat:1,stagger:.04,immediateRender:false},22.65);
+
+ // S1 hook: four cards pop, video card pulses
+ tl.fromTo(['#m1','#m2','#m3','#m4'],{scale:.6,rotation:-6},{scale:1,rotation:0,duration:.35,stagger:.1,ease:'back.out(2.2)'},0.05)
+   .to('#m1',{scale:1.1,rotation:-4,duration:.3,ease:'back.out(2)'},1.2)
+   .to(['#m2','#m3','#m4'],{opacity:.45,duration:.3},1.2);
+ hop(1.3,2,50);
+
+ // S2 cut + subtitle
+ tl.fromTo('#sci',{x:-300,opacity:0},{x:0,opacity:1,duration:.35,ease:'power3.out'},3.4)
+   .fromTo('#cut',{scaleY:0,opacity:1},{scaleY:1,duration:.2},3.85)
+   .to('#cl2',{x:30,duration:.25,ease:'back.out(2)'},3.95)
+   .to('#cam',{x:10,duration:.04,yoyo:true,repeat:3},3.95)
+   .fromTo('#subt',{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:'back.out(2)'},4.5);
+ squash(3.95);
+
+ // S3 41 + X chips
+ tl.fromTo('#t3 .big',{scale:.6},{scale:1,duration:.4,ease:'back.out(2)'},5.9)
+   .fromTo(['#ch1','#ch2'],{y:40,opacity:0},{y:0,opacity:1,duration:.3,stagger:.15},6.9)
+   .fromTo('#x1',{scaleX:0},{scaleX:1,duration:.25},7.4)
+   .fromTo('#x2',{scaleX:0},{scaleX:1,duration:.25},7.6);
+ hop(6.0,1,90,.5);
+
+ // S4 install
+ tl.fromTo('#ok4',{opacity:0},{opacity:1,duration:.3},10.0)
+   .fromTo('#w4',{scale:.8,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(2)'},10.4);
+ hop(9.0,1,60);
+
+ // S5 design -> code
+ tl.fromTo('#ar5',{x:-40,opacity:0},{x:0,opacity:1,duration:.3},11.9)
+   .fromTo('#t5 .cl',{opacity:0,x:-20},{opacity:1,x:0,duration:.15,stagger:.14},12.2);
+ hop(12.4,1,60);
+
+ // S6 key
+ tl.fromTo('#key6',{scale:0,rotation:-12},{scale:1,rotation:0,duration:.35,ease:'back.out(2.5)'},14.4)
+   .to('#key6',{rotation:4,duration:.15,yoyo:true,repeat:3},15.0)
+   .fromTo('#cnt6',{opacity:0,y:20},{opacity:1,y:0,duration:.3},15.4);
+ squash(14.75);
+
+ // wipe between items
+ tl.fromTo('#wipe',{x:-1900},{x:2400,duration:.6,ease:'power2.inOut'},16.72);
+
+ // S7 note lines
+ ['#nl1','#nl2','#nl3','#nl4'].forEach((c,k)=>tl.fromTo(c,{opacity:0,y:16},{opacity:1,y:0,duration:.25},17.3+k*.45));
+ tl.fromTo('#t7 .lk',{backgroundColor:'rgba(122,76,240,.12)'},{backgroundColor:'rgba(122,76,240,.35)',duration:.25,yoyo:true,repeat:3},18.0);
+ hop(18.3,1,60);
+
+ // S8 typed commands (typed via draw)
+ hop(21.8,1,60);
+
+ tl.fromTo('#wipe',{x:-1900},{x:2400,duration:.6,ease:'power2.inOut',immediateRender:false},22.32);
+
+ // S9 sources fly to report
+ ['#sp1','#sp2','#sp3','#sp4'].forEach((c,k)=>tl.fromTo(c,{x:-120,opacity:0},{x:0,opacity:1,duration:.25,ease:'power3.out'},22.9+k*.15));
+ ['#r1','#r2','#r3','#r4'].forEach((c,k)=>tl.fromTo(c,{scaleX:0},{scaleX:1,duration:.3,ease:'power2.out'},23.7+k*.2));
+ squash(23.7);
+
+ // S10 bill + stamp
+ tl.fromTo('#t10 .bill',{y:120},{y:0,duration:.4,ease:'back.out(1.6)'},25.45)
+   .fromTo('#chk10',{scale:2.5,opacity:0,rotation:-20},{scale:1,opacity:1,rotation:-8,duration:.26,ease:'power4.in'},26.5)
+   .to('#cam',{x:12,duration:.04,yoyo:true,repeat:5},26.76);
+ squash(26.76);
+
+ // S11 outro
+ ['#u1','#u2','#u3','#u4'].forEach((u,k)=>tl.fromTo(u,{x:-120,opacity:0},{x:0,opacity:1,duration:.26,ease:'power3.out'},28.35+k*.16));
+ tl.fromTo('#save',{scale:.5,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(2)'},29.2)
+   .fromTo('#cur',{x:200,y:150,opacity:0},{x:0,y:0,opacity:1,duration:.45,ease:'power2.out'},29.4)
+   .to('#save',{scale:.9,duration:.08,yoyo:true,repeat:1},29.9)
+   .to('#save',{backgroundColor:'#16A88C',duration:.2},29.95);
+ hop(28.4,3,60,.45);
+ tl.to('#cam',{scale:1.1,duration:.9,ease:'power2.in'},30.05);
+
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>
