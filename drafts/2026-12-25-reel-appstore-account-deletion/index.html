@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--bg:#FFF4E8;--ink:#231B33;--dim:#7A6E86;--co:#FF5B45;--gr:#1FAF74;--pl:#6B4BFF;--pn:#2A2140}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.bg{position:absolute;inset:0;background:radial-gradient(50% 26% at 30% 60%,rgba(255,91,69,.12),transparent 70%),radial-gradient(40% 22% at 85% 75%,rgba(107,75,255,.10),transparent 70%),linear-gradient(#FFF7EE,#FFEFDD)}
+.dots{position:absolute;inset:-60px;opacity:.55;background-image:radial-gradient(rgba(35,27,51,.10) 3px,transparent 3.5px);background-size:40px 40px}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.src{position:absolute;right:64px;top:144px;font-size:26px;font-weight:700;color:var(--dim);text-align:right;line-height:1.25}
+.tag{position:absolute;left:50%;top:222px;transform:translateX(-50%);font-size:36px;font-weight:900;padding:8px 26px;border-radius:40px;background:var(--pn);color:#fff;white-space:nowrap}
+.tag b{color:#FFB4A8}
+.cap{position:absolute;left:0;right:0;top:300px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14;font-size:86px}
+.cap .l{display:block;overflow:hidden;padding:4px 0}
+.cap .l span{display:inline-block}
+.k{color:var(--co)}
+.sub{position:absolute;left:0;right:0;top:536px;text-align:center;font-size:38px;font-weight:800;color:var(--dim)}
+.scene{position:absolute;inset:0;opacity:0}
+/* phone */
+#phone{position:absolute;left:80px;top:640px;width:530px;height:830px;border-radius:64px;background:var(--pn);box-shadow:0 30px 70px rgba(35,27,51,.25)}
+#screen{position:absolute;left:20px;top:20px;right:20px;bottom:20px;border-radius:46px;background:#fff;overflow:hidden}
+#phone::after{content:"";position:absolute;left:50%;top:34px;width:120px;height:26px;margin-left:-60px;border-radius:13px;background:var(--pn)}
+.scr{position:absolute;inset:0;opacity:0;padding:90px 34px 0}
+.hd{font-size:48px;font-weight:900;margin-bottom:26px}
+.row{height:96px;border-radius:22px;background:#F4F0F8;margin-bottom:16px;display:flex;align-items:center;padding:0 28px;font-size:40px;font-weight:800;position:relative}
+.row .ar{margin-left:auto;color:#B9AFC6;font-size:40px}
+.row.red{color:var(--co)}
+.hl{position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px;border-radius:28px;border:7px solid var(--co)}
+.big{height:120px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;margin-bottom:24px;position:relative}
+.b1{background:var(--pl);color:#fff}.b2{background:#EEE9F5;color:var(--ink)}.b3{background:var(--co);color:#fff}.bg2{background:#E6E3EA;color:#9C95A6}
+.ok{position:absolute;right:-14px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--gr);display:flex;align-items:center;justify-content:center}
+.ok svg,.no svg{width:40px;height:40px;shape-rendering:crispEdges}
+.no{position:absolute;right:-14px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--co);display:flex;align-items:center;justify-content:center}
+.strike{position:absolute;left:30px;right:30px;top:50%;height:8px;margin-top:-4px;background:var(--co);border-radius:4px;transform-origin:0 50%}
+.small{font-size:34px;font-weight:800;color:var(--dim)}
+.lbl{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:34px;font-weight:700;color:#B3A9BF}
+.crumbs{display:flex;gap:10px;align-items:center;margin-bottom:28px;font-size:36px;font-weight:900}
+.crumbs span{padding:8px 16px;border-radius:14px;background:#F4F0F8;opacity:0}
+.crumbs span.on{background:#FFE2DC;color:var(--co)}
+.url{height:70px;border-radius:35px;background:#F4F0F8;display:flex;align-items:center;padding:0 26px;font-size:34px;font-weight:800;color:var(--dim);margin-bottom:30px}
+.page{opacity:0;position:absolute;left:34px;right:34px;top:190px;height:470px;border-radius:30px;background:#FFF4F2;border:5px solid var(--co);padding:40px 30px;text-align:center}
+.page .t{font-size:54px;font-weight:900;color:var(--co);margin-bottom:20px}
+.tiles{display:flex;gap:22px;justify-content:center;margin-top:40px}
+.tile{width:140px;height:180px;border-radius:28px;background:#F4F0F8;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:34px;font-weight:900}
+.tile svg{width:72px;height:72px;shape-rendering:crispEdges}
+.slash{position:absolute;left:50%;top:50%;width:170px;height:10px;margin:-5px 0 0 -85px;border-radius:5px;background:var(--co);}
+.codes{display:flex;gap:18px;justify-content:center;margin:30px 0 40px}
+.codes i{display:flex;align-items:center;justify-content:center;width:96px;height:120px;border-radius:22px;background:#F4F0F8;font-style:normal;font-size:64px;font-weight:900;border:5px solid #E2DAEC}
+.codes i b{opacity:0}
+.dlg{border-radius:32px;background:#F7F3FB;padding:40px 32px;margin-top:20px}
+.dlg .t{font-size:46px;font-weight:900;margin-bottom:16px}
+.dlg p{font-size:36px;font-weight:800;color:var(--dim);line-height:1.35;margin-bottom:30px}
+.keybox{display:flex;justify-content:center;margin:40px 0 30px;position:relative}
+.keybox svg{width:240px;height:240px;shape-rendering:crispEdges}
+.stampx{position:absolute;left:50%;top:50%;width:330px;margin:-60px 0 0 -165px;height:120px;border:9px solid var(--co);border-radius:18px;color:var(--co);font-size:66px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:0;background:rgba(255,255,255,.85)}
+.bar{height:44px;border-radius:22px;background:#EEE9F5;overflow:hidden;margin:20px 0 14px}
+.bar b{display:block;height:100%;width:0;background:var(--pl);border-radius:22px}
+.ban{position:absolute;left:24px;right:24px;top:90px;border-radius:26px;background:var(--pn);color:#fff;padding:24px 28px;font-size:36px;font-weight:900;display:flex;gap:18px;align-items:center;opacity:0}
+.ban i{flex:none;width:56px;height:56px;border-radius:50%;background:var(--gr);display:flex;align-items:center;justify-content:center}
+.ban i svg{width:34px;height:34px;shape-rendering:crispEdges}
+.save{width:300px;height:110px;margin:60px auto 0;border-radius:55px;background:var(--co);color:#fff;font-size:50px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:16px}
+.save svg{width:44px;height:50px;shape-rendering:crispEdges}
+.cursor{position:absolute;left:0;top:0;width:64px;height:80px;opacity:0;z-index:5}
+.cursor svg{width:100%;height:100%;shape-rendering:crispEdges}
+.ring{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:7px solid var(--co);opacity:0;z-index:4}
+/* slime */
+.shadow{position:absolute;left:678px;top:1462px;width:180px;height:26px;border-radius:50%;background:rgba(35,27,51,.18)}
+#slime{position:absolute;left:640px;top:1244px;width:256px;height:224px;transform-origin:50% 100%}
+#slime img.m{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31.6" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="dots" id="dots"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src">Apple 개발자 '앱에서 계정 삭제 기능 제공하기'<br>심사 지침 5.1.1(v) · 2026-12-25 확인</div>
+
+ <!-- captions -->
+ <div class="scene" id="c1"><div class="tag">앱스토어 심사 지침 <b>5.1.1(v)</b></div><div class="cap"><span class="l"><span>앱스토어, 회원가입 앱은</span></span><span class="l"><span>앱 안에서 <em class="k" style="font-style:normal">탈퇴</em>도 돼야 해요</span></span></div></div>
+ <div class="scene" id="c2"><div class="tag">누가 해당될까</div><div class="cap"><span class="l"><span>가입 기능 있는 앱이면 다,</span></span><span class="l"><span><em class="k" style="font-style:normal">자동 생성 계정</em>도 해당돼요</span></span></div></div>
+ <div class="scene" id="c3"><div class="tag">규칙 <b>1/4</b></div><div class="cap"><span class="l"><span>탈퇴 메뉴는 찾기 쉽게,</span></span><span class="l"><span>보통 <em class="k" style="font-style:normal">계정 설정</em> 안에</span></span></div></div>
+ <div class="scene" id="c4"><div class="tag">규칙 <b>2/4</b></div><div class="cap"><span class="l"><span><em class="k" style="font-style:normal">비활성화</em>만 있으면 안 돼요</span></span><span class="l"><span>개인 데이터까지 지워요</span></span></div></div>
+ <div class="scene" id="c5"><div class="tag">규칙 <b>3/4</b></div><div class="cap"><span class="l"><span>웹으로 보낸다면</span></span><span class="l"><span><em class="k" style="font-style:normal">삭제 페이지</em>로 바로 연결</span></span></div></div>
+ <div class="scene" id="c6"><div class="tag">규칙 <b>4/4</b></div><div class="cap"><span class="l"><span>탈퇴하려면 전화·메일?</span></span><span class="l"><span>그렇게 <em class="k" style="font-style:normal">요구하면</em> 안 돼요</span></span></div><div class="sub">규제가 강한 업종(금융 등)만 예외</div></div>
+ <div class="scene" id="c7"><div class="tag">이건 돼요</div><div class="cap"><span class="l"><span>본인 확인 단계는</span></span><span class="l"><span>넣어도 <em class="k" style="font-style:normal">괜찮아요</em></span></span></div></div>
+ <div class="scene" id="c8"><div class="tag">덤 <b>1</b></div><div class="cap"><span class="l"><span>구독 중인 사람한텐</span></span><span class="l"><span><em class="k" style="font-style:normal">결제는 계속</em>된다고 알려요</span></span></div></div>
+ <div class="scene" id="c9"><div class="tag">덤 <b>2</b></div><div class="cap"><span class="l"><span>애플로 로그인을 쓰면</span></span><span class="l"><span><em class="k" style="font-style:normal">토큰 취소</em>까지 해요</span></span></div></div>
+ <div class="scene" id="c10"><div class="tag">덤 <b>3</b></div><div class="cap"><span class="l"><span>바로 못 지운다면</span></span><span class="l"><span><em class="k" style="font-style:normal">걸리는 기간</em>을 알려요</span></span></div></div>
+ <div class="scene" id="c11"><div class="cap"><span class="l"><span>출시 전에 <em class="k" style="font-style:normal">탈퇴 버튼</em>부터</span></span><span class="l"><span>확인하고 저장해 두세요</span></span></div></div>
+
+ <!-- phone -->
+ <div id="phone"><div id="screen">
+  <div class="scr" id="s1"><div class="hd">설정</div>
+   <div class="row">프로필<span class="ar">›</span></div><div class="row">알림<span class="ar">›</span></div><div class="row">개인정보<span class="ar">›</span></div>
+   <div class="row red" id="r1del">계정 삭제<span class="ar">›</span><div class="hl" id="hl1"></div></div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s2"><div class="hd">시작하기</div>
+   <div class="big b1">이메일로 가입하기<div class="ok" id="ok2a"><svg viewBox="0 0 8 8"><path fill="#fff" d="M1 4h1v1h1v1h1V5h1V4h1V3h1v1H7v1H6v1H5v1H4v1H3V7H2V6H1z"/></svg></div></div>
+   <div class="big b2">게스트로 시작<div class="ok" id="ok2b"><svg viewBox="0 0 8 8"><path fill="#fff" d="M1 4h1v1h1v1h1V5h1V4h1V3h1v1H7v1H6v1H5v1H4v1H3V7H2V6H1z"/></svg></div></div>
+   <div class="small" style="text-align:center;margin-top:30px">둘 다 앱 안에서 삭제할 수 있어야 해요</div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s3"><div class="crumbs"><span id="cb1">설정</span><span id="cb2">계정</span><span id="cb3" class="on">계정 삭제</span></div>
+   <div class="row">이메일 변경<span class="ar">›</span></div><div class="row">비밀번호<span class="ar">›</span></div>
+   <div class="row red">계정 삭제<span class="ar">›</span><div class="hl" id="hl3"></div></div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s4"><div class="hd">계정</div>
+   <div class="big bg2">계정 비활성화<div class="strike" id="st4"></div><div class="no" id="no4"><svg viewBox="0 0 8 8"><path fill="#fff" d="M1 1h2v1h1v1h0V2h1V1h2v2H6v1H5v0h1v1h1v2H5V6H4V5h0v1H3v1H1V5h1V4h1V3H2V2H1z"/></svg></div></div>
+   <div class="big b3">계정 삭제<div class="ok" id="ok4"><svg viewBox="0 0 8 8"><path fill="#fff" d="M1 4h1v1h1v1h1V5h1V4h1V3h1v1H7v1H6v1H5v1H4v1H3V7H2V6H1z"/></svg></div></div>
+   <div class="small" style="text-align:center">계정 기록과 개인 데이터를 함께 지워요</div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s5"><div class="url">mysite.com/delete</div>
+   <div class="big b2" id="lnk5">웹에서 탈퇴하기 ↗</div>
+   <div class="page" id="pg5"><div class="t">계정 삭제</div><div class="small" style="margin-bottom:40px">로그인 확인 후 바로 삭제</div><div class="big b3">삭제하기</div></div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s6"><div class="hd">탈퇴 신청 방법</div>
+   <div class="tiles">
+    <div class="tile"><svg viewBox="0 0 8 8"><path fill="#231B33" d="M1 1h2v2H2v1h1v1h1v1h1V5h2v2H5V6H4V5H3V4H2V3H1z"/></svg>전화<div class="slash" id="sl1"></div></div>
+    <div class="tile"><svg viewBox="0 0 8 8"><path fill="#231B33" d="M0 2h8v5H0zM1 3v3h6V3H6v1H5v1H3V4H2V3z"/></svg>메일<div class="slash" id="sl2"></div></div>
+    <div class="tile"><svg viewBox="0 0 8 8"><path fill="#231B33" d="M1 1h6v4H4v1H3v1H2V5H1z"/></svg>채팅<div class="slash" id="sl3"></div></div>
+   </div>
+   <div class="small" style="text-align:center;margin-top:50px">앱 안 버튼으로 끝나야 해요</div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s7"><div class="hd">본인 확인</div>
+   <div class="small">메일로 받은 코드를 넣어 주세요</div>
+   <div class="codes"><i><b id="d1">4</b></i><i><b id="d2">8</b></i><i><b id="d3">2</b></i><i><b id="d4">1</b></i></div>
+   <div class="big b3">확인하고 삭제<div class="ok" id="ok7"><svg viewBox="0 0 8 8"><path fill="#fff" d="M1 4h1v1h1v1h1V5h1V4h1V3h1v1H7v1H6v1H5v1H4v1H3V7H2V6H1z"/></svg></div></div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s8"><div class="hd">계정 삭제</div>
+   <div class="dlg" id="dlg8"><div class="t">구독 중이에요</div><p>계정을 지워도 결제는 애플에서 계속돼요. 먼저 구독을 해지해 주세요.</p><div class="big b1" id="btn8">구독 관리</div></div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s9"><div class="hd">애플로 로그인</div>
+   <div class="keybox"><svg viewBox="0 0 12 12"><path fill="#6B4BFF" d="M2 2h4v1h1v2h4v2h-1v1H9V7H8v1H7v1H6v1H2V9H1V3h1zM3 4v4h2V4z"/></svg><div class="stampx" id="stx9">토큰 취소</div></div>
+   <div class="small" style="text-align:center">REST API로 사용자 토큰 취소</div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s10"><div class="hd">삭제 진행 중</div>
+   <div class="small">처리에 걸리는 기간을 미리 안내</div>
+   <div class="bar"><b id="bar10"></b></div>
+   <div class="small" style="margin-bottom:30px">완료되면 확인 알림</div>
+   <div class="ban" id="ban10"><i><svg viewBox="0 0 8 8"><path fill="#fff" d="M1 4h1v1h1v1h1V5h1V4h1V3h1v1H7v1H6v1H5v1H4v1H3V7H2V6H1z"/></svg></i>계정 삭제가 끝났어요</div>
+   <div class="lbl">// 설명용 화면</div></div>
+
+  <div class="scr" id="s11"><div class="hd">출시 전 확인</div>
+   <div class="row red">계정 삭제 버튼<span class="ar" style="color:#1FAF74">✓</span></div>
+   <div class="save" id="sv"><svg viewBox="0 0 7 8"><path fill="#fff" d="M0 0h7v8H6V7H5V6H2v1H1v1H0z"/></svg>저장</div>
+  </div>
+ </div>
+ <div class="ring" id="ring"></div>
+ <div class="cursor" id="cur"><svg viewBox="0 0 8 10"><path fill="#231B33" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1H4v1h1v2H4V8H3v1H2v1H0z"/><path fill="#fff" d="M1 2h1v1h1v1h1v1h1v1H3v1H2v1H1z"/></svg></div>
+ </div>
+
+ <div class="shadow" id="shadow"></div>
+ <div id="slime">
+  <img class="m on" id="m_base" src="slime/base.png"><img class="m" id="m_think" src="slime/think.png"><img class="m" id="m_glint" src="slime/glint.png"><img class="m" id="m_serious" src="slime/serious.png"><img class="m" id="m_sweat" src="slime/sweat.png"><img class="m" id="m_smile" src="slime/smile.png"><img class="m" id="m_surprise" src="slime/surprise.png"><img class="m" id="m_wink" src="slime/wink.png"><img class="m" id="m_proud" src="slime/proud.png">
+  <img class="prop" id="p_magnifier" src="props/magnifier.png"><img class="prop" id="p_sign" src="props/sign.png"><img class="prop" id="p_hourglass" src="props/hourglass.png">
+ </div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+
+<script>
+(function(){
+ const D=31.6;
+ const tl=gsap.timeline({paused:true});
+ gsap.set('.slash',{rotation:-40,scaleX:0});
+ const S=[0,3.2,6.0,8.8,11.6,14.4,17.2,20.0,22.8,25.6,28.4,D];
+ const moodAt=[[0,'base'],[1.7,'think'],[3.4,'glint'],[6.0,'base'],[8.9,'serious'],[11.6,'base'],[14.5,'sweat'],[17.3,'smile'],[20.1,'surprise'],[22.9,'wink'],[25.6,'base'],[28.6,'proud']];
+ const propAt=[[6.1,8.7,'magnifier'],[8.9,11.5,'sign'],[25.7,28.3,'hourglass']];
+ const clock={t:0};
+ const draw=t=>{let m='base';for(const [s,k] of moodAt) if(t>=s) m=k;
+  document.querySelectorAll('#slime img.m').forEach(i=>i.classList.toggle('on',i.id==='m_'+m));
+  for(const [a,b,p] of propAt){const e=document.getElementById('p_'+p);e.style.opacity=(t>=a&&t<b)?1:0;}};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>draw(clock.t)},0);
+ // background drift
+ tl.fromTo('#dots',{x:0,y:0},{x:40,y:-40,duration:D,ease:'none'},0);
+ // slime idle bounce
+ for(let t=0.2;t<D-0.5;t+=1.4){tl.to('#slime',{scaleY:0.92,scaleX:1.06,duration:0.2,ease:'power1.out'},t).to('#slime',{scaleY:1,scaleX:1,duration:0.35,ease:'back.out(3)'},t+0.2);}
+ // scenes
+ for(let i=1;i<=11;i++){
+  const a=S[i-1],b=S[i];
+  if(i===1){tl.set('#c1',{opacity:1},0);tl.set('#s1',{opacity:1},0);}
+  else{
+   tl.set('#c'+i,{opacity:1},a);
+   tl.from('#c'+i+' .l span',{yPercent:100,duration:0.32,stagger:0.12,ease:'power3.out'},a);
+   tl.from('#c'+i+' .tag',{scale:0.6,opacity:0,duration:0.25,ease:'back.out(3)'},a);
+   tl.fromTo('#s'+i,{xPercent:18,opacity:0},{xPercent:0,opacity:1,duration:0.28,ease:'power2.out',immediateRender:false},a);
+  }
+  if(i<11){tl.set('#c'+i,{opacity:0},b);tl.set('#s'+i,{opacity:0},b);}
+  if(i>1) tl.fromTo('#phone',{rotation:i%2?-2:2},{rotation:0,duration:0.4,ease:'back.out(2)'},a);
+ }
+ // slow push-in on camera per scene
+ for(let i=0;i<11;i++){tl.fromTo('#cam',{scale:1},{scale:1.025,duration:S[i+1]-S[i],ease:'none'},S[i]);}
+ const tap=(t,x,y)=>{tl.set('#cur',{opacity:1,x:x+120,y:y+120},t-0.5);tl.to('#cur',{x:x,y:y,duration:0.4,ease:'power2.out'},t-0.5);
+  tl.fromTo('#ring',{x:x+10,y:y+10,scale:0.4,opacity:1},{scale:1.6,opacity:0,duration:0.4},t);
+  tl.to('#cur',{scale:0.85,duration:0.08,yoyo:true,repeat:1},t);tl.set('#cur',{opacity:0},t+0.6);};
+ // S1: hook — highlight visible at 0, pulses
+ tl.fromTo('#hl1',{scale:1},{scale:1.04,duration:0.3,yoyo:true,repeat:3,ease:'sine.inOut'},0.1);
+ tap(1.6,360,540);
+ tl.to('#r1del',{backgroundColor:'#FFE2DC',duration:0.2},1.6);
+ // S2
+ tl.from('#ok2a',{scale:0,duration:0.3,ease:'back.out(3)'},3.7);
+ tl.from('#ok2b',{scale:0,duration:0.3,ease:'back.out(3)'},4.4);
+ // S3 crumbs
+ tl.to('#cb1',{opacity:1,duration:0.2},6.3);tl.to('#cb2',{opacity:1,duration:0.2},6.7);tl.to('#cb3',{opacity:1,duration:0.2},7.1);
+ tl.from('#hl3',{scale:1.3,opacity:0,duration:0.3,ease:'back.out(2)'},7.3);
+ // S4
+ tl.from('#st4',{scaleX:0,duration:0.3,ease:'power2.out'},9.4);
+ tl.from('#no4',{scale:3,opacity:0,duration:0.25,ease:'power3.in'},9.6);
+ tl.to('#cam',{x:8,duration:0.05,yoyo:true,repeat:5},9.85);
+ tl.from('#ok4',{scale:0,duration:0.3,ease:'back.out(3)'},10.5);
+ // S5
+ tap(12.3,300,270);
+ tl.fromTo('#pg5',{yPercent:110,opacity:0},{yPercent:0,opacity:1,duration:0.4,ease:'power3.out',immediateRender:false},12.5);
+ // S6 slashes
+ tl.to('#sl1',{scaleX:1,duration:0.2},15.0);tl.to('#sl2',{scaleX:1,duration:0.2},15.4);tl.to('#sl3',{scaleX:1,duration:0.2},15.8);
+ // S7 code typing
+ ['#d1','#d2','#d3','#d4'].forEach((d,k)=>tl.to(d,{opacity:1,duration:0.05},17.6+k*0.25));
+ tl.from('#ok7',{scale:0,duration:0.3,ease:'back.out(3)'},18.9);
+ // S8
+ tl.from('#dlg8',{y:120,opacity:0,duration:0.35,ease:'back.out(1.6)'},20.2);
+ tap(21.4,300,600);
+ // S9
+ tl.to('#stx9',{opacity:1,duration:0.01},23.9);tl.from('#stx9',{scale:2.6,duration:0.25,ease:'power3.in'},23.9);
+ tl.to('#cam',{y:8,duration:0.05,yoyo:true,repeat:5},24.15);
+ // S10
+ tl.to('#bar10',{width:'100%',duration:1.5,ease:'power1.inOut'},25.9);
+ tl.to('#ban10',{opacity:1,duration:0.01},27.4);tl.from('#ban10',{y:-80,duration:0.35,ease:'back.out(2)'},27.4);
+ // S11 slime to center-ish jump + save tap
+ tl.to('#slime',{y:-120,duration:0.3,ease:'power2.out'},28.5).to('#slime',{y:0,duration:0.3,ease:'power2.in'},28.8);
+ tl.from('#sv',{scale:0,duration:0.35,ease:'back.out(3)'},29.0);
+ tap(30.0,300,410);
+ tl.to('#sv',{backgroundColor:'#C93A27',duration:0.15},30.0);
+ tl.fromTo('#flash',{opacity:0},{opacity:0.5,duration:0.08,yoyo:true,repeat:1},30.0);
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+})();
+</script>
+</body>
+</html>
