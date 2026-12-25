@@ -1,0 +1,88 @@
+{
+ "engine": "typecast",
+ "voice_id": "tc_68257f68bc6e3c161ab5078d",
+ "voice": "필재",
+ "tempo": 1.1,
+ "duration": 31.6,
+ "lines": [
+  {
+   "i": 0,
+   "start": 0.12,
+   "len": 3.03,
+   "speedup": 1.13,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 1,
+   "start": 3.28,
+   "len": 2.03,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 2,
+   "start": 6.08,
+   "len": 2.67,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 3,
+   "start": 8.88,
+   "len": 2.16,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 4,
+   "start": 11.68,
+   "len": 2.55,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 5,
+   "start": 14.48,
+   "len": 2.21,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 6,
+   "start": 17.28,
+   "len": 2.0,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 7,
+   "start": 20.08,
+   "len": 2.67,
+   "speedup": 1.07,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 8,
+   "start": 22.88,
+   "len": 2.61,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 9,
+   "start": 25.68,
+   "len": 2.27,
+   "speedup": 1.0,
+   "overflow_sec": 0.0
+  },
+  {
+   "i": 10,
+   "start": 28.48,
+   "len": 3.07,
+   "speedup": 1.27,
+   "overflow_sec": 0.0
+  }
+ ],
+ "max_overflow_sec": 0.0,
+ "chars": 237
+}
