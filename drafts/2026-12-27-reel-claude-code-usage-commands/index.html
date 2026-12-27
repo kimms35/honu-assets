@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:P;font-weight:900;src:url("fonts/Pretendard-Black.ttf")}
+@font-face{font-family:P;font-weight:800;src:url("fonts/Pretendard-ExtraBold.ttf")}
+@font-face{font-family:P;font-weight:700;src:url("fonts/Pretendard-Bold.ttf")}
+:root{--bg:#2443D6;--bg2:#1B33A8;--ink:#FFFFFF;--key:#FFD84A;--red:#FF6B6B;--lime:#9BF26B;--term:#0F1326;--line:#263052;--dim:rgba(255,255,255,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:P;color:var(--ink)}
+#root{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.bg{position:absolute;inset:0;background:radial-gradient(60% 35% at 50% 45%,#3557F0 0,transparent 70%),linear-gradient(#2747DD,#1E39BE)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.07) 2px,transparent 2px);background-size:60px 60px}
+.blob{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(60px);opacity:.35}
+#bl1{left:-160px;top:420px;background:#FFD84A}
+#bl2{left:720px;top:1150px;background:#7FE3FF}
+.brand{position:absolute;left:64px;top:150px;display:block}
+.src{position:absolute;right:64px;top:146px;font-size:28px;font-weight:800;color:rgba(255,255,255,.78);text-align:right;line-height:1.25}
+/* captions */
+.cap{position:absolute;left:40px;right:40px;top:250px;text-align:center;font-weight:900;letter-spacing:-3px;line-height:1.14}
+.cap .l{display:block;overflow:hidden;padding:4px 0}
+.cap .l>span{display:inline-block}
+.c1{font-size:88px}
+.c2{font-size:96px}
+.k{color:var(--key)}.r{color:var(--red)}
+/* terminal */
+#term{position:absolute;left:84px;top:540px;width:912px;height:680px;border-radius:34px;background:var(--term);box-shadow:0 26px 0 rgba(10,20,80,.45);overflow:hidden}
+.thead{height:78px;background:#1A2040;display:flex;align-items:center;padding:0 30px;gap:14px}
+.thead i{width:22px;height:22px;border-radius:50%;display:block}
+.thead .tt{margin-left:16px;font-size:34px;font-weight:800;color:rgba(255,255,255,.7)}
+.step{margin-left:auto;font-size:36px;font-weight:900;color:var(--term);background:var(--key);padding:6px 20px;border-radius:14px;opacity:0}
+.tb{position:absolute;left:0;right:0;top:78px;bottom:0;padding:34px 40px}
+.pane{position:absolute;inset:34px 40px;opacity:0}
+.prompt{font-size:46px;font-weight:800;color:#fff;white-space:nowrap;height:62px}
+.prompt b{color:var(--lime)}
+.prompt .cur{display:inline-block;width:22px;height:46px;background:var(--lime);vertical-align:-6px;margin-left:6px}
+.dim{color:var(--dim)}
+/* hook chips */
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:10px}
+.chip{height:150px;border-radius:26px;background:#1C2447;border:4px solid #2E3A6E;display:flex;flex-direction:column;justify-content:center;padding:0 30px}
+.chip .cmd{font-size:56px;font-weight:900;color:var(--lime);letter-spacing:-1px}
+.chip .what{font-size:34px;font-weight:800;color:rgba(255,255,255,.7);margin-top:4px}
+/* rows */
+.row{display:flex;align-items:center;gap:20px;height:92px;margin-bottom:18px}
+.row .msg{font-size:38px;font-weight:800;width:330px;flex:none;white-space:nowrap}
+.row .bar{height:44px;border-radius:10px;background:linear-gradient(90deg,#6B7AB8,#FF6B6B);width:0}
+.lab{font-size:34px;font-weight:800;color:var(--dim)}
+.ok{font-size:42px;font-weight:900;color:var(--lime);margin-top:24px}
+.pick{margin-top:22px;border:4px solid #2E3A6E;border-radius:24px;padding:16px 22px;position:relative}
+.pick .pr{height:84px;display:flex;align-items:center;font-size:42px;font-weight:800;padding:0 22px;position:relative;z-index:1}
+.pick .pr span{margin-left:auto;font-size:34px;color:var(--dim)}
+.sel{position:absolute;left:22px;right:22px;top:16px;height:84px;border-radius:16px;background:rgba(155,242,107,.18);border:3px solid var(--lime)}
+.blk{height:40px;border-radius:10px;background:#4A5788;margin-bottom:12px}
+.big1{height:70px;border-radius:14px;background:var(--lime);color:var(--term);font-size:38px;font-weight:900;display:flex;align-items:center;padding:0 26px;opacity:0}
+.stamp{position:absolute;font-weight:900;font-size:60px;padding:10px 26px;border:7px solid var(--red);color:var(--red);border-radius:18px;opacity:0;background:rgba(15,19,38,.85);white-space:nowrap}
+.hint{display:inline-block;margin-top:26px;font-size:38px;font-weight:900;color:var(--term);background:var(--key);padding:10px 24px;border-radius:14px;opacity:0}
+.cgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;width:600px;margin-top:6px}
+.cgrid i{display:block;height:42px;border-radius:6px;background:#232B50;opacity:0}
+.legend{position:absolute;right:0;top:80px;width:220px}
+.legend div{font-size:34px;font-weight:800;height:62px;display:flex;align-items:center;gap:12px}
+.legend b{width:30px;height:30px;border-radius:6px;display:block}
+.tg{width:110px;height:58px;border-radius:29px;background:var(--lime);position:relative;margin-left:auto;flex:none}
+.tg b{position:absolute;right:6px;top:6px;width:46px;height:46px;border-radius:50%;background:#fff}
+.srv{display:flex;align-items:center;height:110px;border-bottom:3px solid #222A4C;font-size:44px;font-weight:800}
+.bn{position:absolute;left:0;right:0;top:40px;text-align:center}
+.bn .n{font-size:260px;font-weight:900;color:var(--key);letter-spacing:-8px;line-height:1}
+.bn .u{font-size:44px;font-weight:900;color:#fff;margin-top:10px}
+.file{display:inline-block;font-size:40px;font-weight:900;background:#1C2447;border:4px solid #2E3A6E;border-radius:16px;padding:10px 24px}
+.fbox{position:absolute;left:200px;top:36px;width:432px;height:290px;border:4px solid var(--key);border-radius:8px;opacity:0}
+.fbox i{position:absolute;width:18px;height:18px;background:var(--key)}
+.ck{display:flex;align-items:center;gap:22px;height:104px;margin-bottom:10px;border-radius:20px;background:#1C2447;padding:0 24px;opacity:0}
+.ck .bx{width:52px;height:52px;border-radius:12px;background:#2E3A6E;position:relative;flex:none}
+.ck .bx svg{position:absolute;inset:6px;opacity:0}
+.ck .c{font-size:46px;font-weight:900;color:var(--lime);width:250px;flex:none}
+.ck .d{font-size:38px;font-weight:800;color:rgba(255,255,255,.8)}
+/* battery hud */
+#hud{position:absolute;left:96px;top:1288px;width:420px}
+#hud .hl{font-size:40px;font-weight:900;margin-bottom:12px}
+.bat{position:relative;width:360px;height:120px;border:8px solid #fff;border-radius:18px;padding:8px;display:flex;gap:6px}
+.bat:after{content:"";position:absolute;right:-26px;top:32px;width:16px;height:40px;background:#fff;border-radius:0 6px 6px 0}
+.bat i{flex:1;border-radius:6px;background:var(--lime)}
+#hud .note{font-size:28px;font-weight:800;color:rgba(255,255,255,.7);margin-top:12px}
+/* slime */
+.floor{position:absolute;left:560px;right:140px;top:1500px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+#slime{position:absolute;left:630px;top:1276px;width:256px;height:224px;transform-origin:50% 100%}
+#slime img.m{position:absolute;inset:0;width:256px;height:224px;image-rendering:pixelated;opacity:0}
+#slime img.on{opacity:1}
+.prop{position:absolute;left:-75%;top:-71.43%;width:237.5%;height:185.71%;image-rendering:pixelated;pointer-events:none;opacity:0}
+.shadow{position:absolute;left:658px;top:1488px;width:200px;height:26px;border-radius:50%;background:rgba(0,0,30,.4)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31.6" data-width="1080" data-height="1920" data-fps="30">
+<div id="cam">
+ <div class="bg"></div><div class="grid"></div>
+ <div class="blob" id="bl1"></div><div class="blob" id="bl2"></div>
+ <svg class="brand" viewBox="0 0 63 8" width="252" height="32" shape-rendering="crispEdges" aria-label="slimebot.ai"><g fill="rgba(0,0,0,.35)"><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="14" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="21" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="31" y="1" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="31" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="31" y="4" width="1" height="1"/><rect x="35" y="4" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="35" y="5" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="32" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/><rect x="34" y="7" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="37" y="4" width="1" height="1"/><rect x="41" y="4" width="1" height="1"/><rect x="37" y="5" width="1" height="1"/><rect x="41" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="38" y="7" width="1" height="1"/><rect x="39" y="7" width="1" height="1"/><rect x="40" y="7" width="1" height="1"/><rect x="44" y="1" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="44" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="46" y="3" width="1" height="1"/><rect x="44" y="4" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="47" y="6" width="1" height="1"/><rect x="45" y="7" width="1" height="1"/><rect x="46" y="7" width="1" height="1"/><rect x="49" y="7" width="1" height="1"/><rect x="52" y="3" width="1" height="1"/><rect x="53" y="3" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="55" y="4" width="1" height="1"/><rect x="52" y="5" width="1" height="1"/><rect x="53" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="55" y="6" width="1" height="1"/><rect x="52" y="7" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="54" y="7" width="1" height="1"/><rect x="55" y="7" width="1" height="1"/><rect x="59" y="1" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="59" y="3" width="1" height="1"/><rect x="59" y="4" width="1" height="1"/><rect x="59" y="5" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/><rect x="58" y="7" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="60" y="7" width="1" height="1"/></g><g fill="rgba(255,255,255,.6)"><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="25" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="31" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="37" y="2" width="1" height="1"/><rect x="38" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="40" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="40" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="40" y="5" width="1" height="1"/><rect x="37" y="6" width="1" height="1"/><rect x="38" y="6" width="1" height="1"/><rect x="39" y="6" width="1" height="1"/><rect x="43" y="0" width="1" height="1"/><rect x="43" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="43" y="2" width="1" height="1"/><rect x="44" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="43" y="3" width="1" height="1"/><rect x="43" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="46" y="5" width="1" height="1"/><rect x="44" y="6" width="1" height="1"/><rect x="45" y="6" width="1" height="1"/><rect x="48" y="6" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="52" y="2" width="1" height="1"/><rect x="53" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="52" y="4" width="1" height="1"/><rect x="53" y="4" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="51" y="6" width="1" height="1"/><rect x="52" y="6" width="1" height="1"/><rect x="53" y="6" width="1" height="1"/><rect x="54" y="6" width="1" height="1"/><rect x="58" y="0" width="1" height="1"/><rect x="57" y="2" width="1" height="1"/><rect x="58" y="2" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="58" y="4" width="1" height="1"/><rect x="58" y="5" width="1" height="1"/><rect x="57" y="6" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/><rect x="59" y="6" width="1" height="1"/></g></svg>
+ <div class="src">Claude Code 문서<br>2026-12-27 확인</div>
+
+ <!-- captions -->
+ <div class="cap" id="cap1"><span class="l c1"><span>클로드 코드 내 한도,</span></span><span class="l c2"><span>명령어 <span class="k">4개</span>로 아껴 써요</span></span></div>
+ <div class="cap" id="cap2"><span class="l c1"><span>메시지 보낼 때마다</span></span><span class="l c2"><span>지난 대화도 <span class="r">같이</span> 가요</span></span></div>
+ <div class="cap" id="cap3"><span class="l c1"><span>일이 바뀌면 <span class="k">/clear</span></span></span><span class="l c2"><span>비우는 건 공짜예요</span></span></div>
+ <div class="cap" id="cap4"><span class="l c1"><span>/clear 뒤에 이름을 적으면</span></span><span class="l c2"><span><span class="k">/resume</span> 으로 다시 열어요</span></span></div>
+ <div class="cap" id="cap5"><span class="l c1"><span>이어 갈 땐 <span class="k">/compact</span></span></span><span class="l c2"><span>남길 것만 말해 주세요</span></span></div>
+ <div class="cap" id="cap6"><span class="l c1"><span>근데 대화가 길면</span></span><span class="l c2"><span>요약에도 <span class="r">꽤 많이</span> 써요</span></span></div>
+ <div class="cap" id="cap7"><span class="l c1"><span>가벼운 일은 <span class="k">/model</span> 로</span></span><span class="l c2"><span>Sonnet 으로 바꿔요</span></span></div>
+ <div class="cap" id="cap8"><span class="l c1"><span><span class="k">/context</span> 를 치면</span></span><span class="l c2"><span>뭐가 자리를 먹는지 보여요</span></span></div>
+ <div class="cap" id="cap9"><span class="l c1"><span>덤, 안 쓰는 MCP 서버는</span></span><span class="l c2"><span><span class="k">/mcp</span> 에서 꺼 두세요</span></span></div>
+ <div class="cap" id="cap10"><span class="l c1"><span>CLAUDE.md 파일은</span></span><span class="l c2"><span><span class="k">200줄</span> 안으로 줄여요</span></span></div>
+ <div class="cap" id="cap11"><span class="l c1"><span>한도 아끼는 명령어 4개,</span></span><span class="l c2"><span><span class="k">저장</span>해 두고 꺼내 쓰세요</span></span></div>
+
+ <!-- terminal -->
+ <div id="term">
+  <div class="thead"><i style="background:#FF6B6B"></i><i style="background:#FFD84A"></i><i style="background:#9BF26B"></i><div class="tt">claude</div><div class="step" id="step">1/4</div></div>
+  <div class="tb">
+   <div class="pane" id="p1" style="opacity:1">
+    <div class="chips">
+     <div class="chip" id="ch1"><div class="cmd">/clear</div><div class="what">새로 시작</div></div>
+     <div class="chip" id="ch2"><div class="cmd">/compact</div><div class="what">요약해서 이어 가기</div></div>
+     <div class="chip" id="ch3"><div class="cmd">/model</div><div class="what">모델 바꾸기</div></div>
+     <div class="chip" id="ch4"><div class="cmd">/context</div><div class="what">자리 확인</div></div>
+    </div>
+   </div>
+   <div class="pane" id="p2">
+    <div class="lab" style="margin-bottom:20px">같이 보내는 양 (설명용 그림)</div>
+    <div class="row" id="rw1"><div class="msg">로그인 고쳐 줘</div><div class="bar" id="bw1"></div></div>
+    <div class="row" id="rw2"><div class="msg">버튼 색 바꿔 줘</div><div class="bar" id="bw2"></div></div>
+    <div class="row" id="rw3"><div class="msg">결제 오류 봐 줘</div><div class="bar" id="bw3"></div></div>
+    <div class="row" id="rw4"><div class="msg">문구 고쳐 줘</div><div class="bar" id="bw4"></div></div>
+   </div>
+   <div class="pane" id="p3">
+    <div class="prompt"><span class="dim">&gt; </span><b id="ty3"></b><span class="cur"></span></div>
+    <div id="old3" style="margin-top:24px">
+     <div class="blk" style="width:90%"></div><div class="blk" style="width:70%"></div><div class="blk" style="width:82%"></div><div class="blk" style="width:60%"></div><div class="blk" style="width:76%"></div>
+    </div>
+    <div class="ok" id="ok3" style="opacity:0">✓ 새 대화로 시작했어요</div>
+   </div>
+   <div class="pane" id="p4">
+    <div class="prompt"><span class="dim">&gt; </span><b id="ty4"></b><span class="cur"></span></div>
+    <div class="pick" id="pk4" style="opacity:0">
+     <div class="sel" id="sel4"></div>
+     <div class="pr">결제버그<span>방금</span></div>
+     <div class="pr">로그인수정<span>어제</span></div>
+     <div class="pr">버튼색<span>그제</span></div>
+    </div>
+   </div>
+   <div class="pane" id="p5">
+    <div class="prompt" style="font-size:42px"><span class="dim">&gt; </span><b id="ty5"></b><span class="cur"></span></div>
+    <div style="position:relative;margin-top:30px;height:330px">
+     <div class="blk cb5" style="width:88%"></div><div class="blk cb5" style="width:64%"></div><div class="blk cb5" style="width:78%"></div><div class="blk cb5" style="width:70%"></div><div class="blk cb5" style="width:84%"></div>
+     <div class="big1" id="sum5" style="position:absolute;left:0;top:110px">요약 한 덩어리</div>
+    </div>
+   </div>
+   <div class="pane" id="p6">
+    <div class="lab" style="margin-bottom:16px">/compact 가 먼저 다 읽어요</div>
+    <div id="pile6"></div>
+    <div class="stamp" id="st6" style="left:300px;top:250px;transform:rotate(-8deg)">큰 요청</div>
+   </div>
+   <div class="pane" id="p7">
+    <div class="prompt"><span class="dim">&gt; </span><b>/model</b></div>
+    <div class="pick" style="margin-top:20px">
+     <div class="sel" id="sel7"></div>
+     <div class="pr">Opus<span>대부분의 코딩</span></div>
+     <div class="pr">Sonnet<span>가벼운 일</span></div>
+    </div>
+    <div class="hint" id="hint7">s 누르면 이번 대화만</div>
+   </div>
+   <div class="pane" id="p8">
+    <div class="lab" style="margin-bottom:14px">/context (설명용 그림)</div>
+    <div class="cgrid" id="cg8"></div>
+    <div class="legend">
+     <div><b style="background:#7FE3FF"></b>시스템</div>
+     <div><b style="background:#FFD84A"></b>MCP</div>
+     <div><b style="background:#C59BFF"></b>메모 파일</div>
+     <div><b style="background:#FF6B6B"></b>대화</div>
+     <div><b style="background:#232B50"></b>빈칸</div>
+    </div>
+   </div>
+   <div class="pane" id="p9">
+    <div class="prompt"><span class="dim">&gt; </span><b>/mcp</b></div>
+    <div class="srv">검색 서버<div class="tg"><b></b></div></div>
+    <div class="srv">디자인 서버<div class="tg" id="tg9"><b id="tk9"></b></div></div>
+    <div class="srv">메모 서버<div class="tg"><b></b></div></div>
+    <div class="lab" id="off9" style="margin-top:20px;opacity:0">안 쓰는 서버는 꺼짐</div>
+   </div>
+   <div class="pane" id="p10">
+    <div class="bn"><div class="n" id="n10">0</div><div class="u">줄 안으로</div></div>
+    <div class="fbox" id="fb10"><i style="left:-11px;top:-11px"></i><i style="right:-11px;top:-11px"></i><i style="left:-11px;bottom:-11px"></i><i style="right:-11px;bottom:-11px"></i></div>
+    <div style="position:absolute;left:0;right:0;top:420px;text-align:center"><span class="file">CLAUDE.md</span></div>
+   </div>
+   <div class="pane" id="p11">
+    <div class="ck" id="k1"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#9BF26B"/></svg></div><div class="c">/clear</div><div class="d">일 바뀌면 비우기</div></div>
+    <div class="ck" id="k2"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#9BF26B"/></svg></div><div class="c">/compact</div><div class="d">남길 것만 요약</div></div>
+    <div class="ck" id="k3"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#9BF26B"/></svg></div><div class="c">/model</div><div class="d">가벼운 일은 Sonnet</div></div>
+    <div class="ck" id="k4"><div class="bx"><svg viewBox="0 0 8 8"><path d="M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z" fill="#9BF26B"/></svg></div><div class="c">/context</div><div class="d">자리 먹는 것 확인</div></div>
+   </div>
+  </div>
+ </div>
+
+ <!-- battery hud -->
+ <div id="hud">
+  <div class="hl">내 한도</div>
+  <div class="bat" id="bat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="note">설명용 그림</div>
+ </div>
+
+ <div class="floor"></div>
+ <div class="shadow" id="shadow"></div>
+ <div id="slime">
+  <img class="m on" id="m_base" src="slime/base.png"><img class="m" id="m_glint" src="slime/glint.png"><img class="m" id="m_sweat" src="slime/sweat.png"><img class="m" id="m_excited" src="slime/excited.png"><img class="m" id="m_smile" src="slime/smile.png"><img class="m" id="m_think" src="slime/think.png"><img class="m" id="m_serious" src="slime/serious.png"><img class="m" id="m_wink" src="slime/wink.png"><img class="m" id="m_star" src="slime/star.png"><img class="m" id="m_proud" src="slime/proud.png">
+  <img class="prop" id="pr_bulb" src="props/bulb.png"><img class="prop" id="pr_sign" src="props/sign.png"><img class="prop" id="pr_magnifier" src="props/magnifier.png"><img class="prop" id="pr_clipboard" src="props/clipboard.png">
+ </div>
+</div>
+<div class="flash" id="flash"></div>
+</div>
+
+<script>
+(function(){
+ const D=31.6;
+ const tl=gsap.timeline({paused:true});
+ const $=s=>document.querySelector(s);
+ // build pile & context grid (deterministic)
+ const pile=$('#pile6'); const ws=[92,70,84,62,78,88,66,80];
+ ws.forEach(w=>{const d=document.createElement('div');d.className='blk pb6';d.style.width=w+'%';d.style.height='34px';d.style.marginBottom='10px';pile.appendChild(d);});
+ const cg=$('#cg8'); const cols=[];
+ for(let i=0;i<60;i++){let c='#232B50'; if(i<8)c='#7FE3FF'; else if(i<14)c='#FFD84A'; else if(i<20)c='#C59BFF'; else if(i<44)c='#FF6B6B'; cols.push(c); const e=document.createElement('i'); e.style.background=c; cg.appendChild(e);}
+
+ // scene starts
+ const T=[0,2.8,5.6,8.4,11.2,14.0,16.8,19.6,22.4,25.2,28.0];
+ // moods & props by time (seek-safe)
+ const moodAt=[[0,'glint'],[2.8,'sweat'],[5.9,'excited'],[8.4,'smile'],[11.2,'think'],[14.0,'serious'],[16.8,'wink'],[19.6,'base'],[22.4,'base'],[25.6,'star'],[28.0,'proud']];
+ const propAt=[[5.6,8.4,'bulb'],[14.0,16.8,'sign'],[19.6,22.4,'magnifier'],[28.0,D,'clipboard']];
+ // battery level by time (illustrative)
+ const lvl=t=>{ if(t<2.8) return 10-0.4*t/2.8; if(t<5.6) return 9.6-4.6*(t-2.8)/2.8; return Math.max(4.2,5-0.8*(t-5.6)/26); };
+ const bats=[...document.querySelectorAll('#bat i')];
+ const imgs=[...document.querySelectorAll('#slime img.m')];
+ const props=[...document.querySelectorAll('#slime img.prop')];
+ const upd=t=>{
+  let m='base'; for(const [s,k] of moodAt) if(t>=s) m=k;
+  imgs.forEach(i=>i.classList.toggle('on',i.id==='m_'+m));
+  let p=null; for(const [a,b,k] of propAt) if(t>=a&&t<b) p=k;
+  props.forEach(i=>{i.style.opacity=(i.id==='pr_'+p)?1:0;});
+  const L=lvl(t); const red=(t>=2.8&&t<5.6);
+  bats.forEach((b,k)=>{const on=k<Math.ceil(L-0.001); b.style.opacity=on?1:.12; b.style.background=red?'#FF6B6B':(L<5?'#FFD84A':'#9BF26B');});
+ };
+ const clock={t:0};
+ tl.to(clock,{t:D,duration:D,ease:'none',onUpdate:()=>upd(clock.t)},0);
+
+ const S='#slime',SH='#shadow';
+ const hop=(t,n,h=60,d=0.42)=>{for(let k=0;k<n;k++){const s=t+k*d;
+  tl.to(S,{y:-h,scaleY:1.06,scaleX:.95,duration:d*.45,ease:'power2.out'},s)
+    .to(S,{y:0,scaleY:1,scaleX:1,duration:d*.4,ease:'power2.in'},s+d*.45)
+    .to(S,{scaleY:.86,scaleX:1.12,duration:d*.07,ease:'none'},s+d*.85)
+    .to(S,{scaleY:1,scaleX:1,duration:d*.08,ease:'none'},s+d*.92)
+    .to(SH,{scale:.7,opacity:.5,duration:d*.45},s).to(SH,{scale:1,opacity:1,duration:d*.4},s+d*.45);}};
+ const squish=t=>tl.to(S,{scaleY:.8,scaleX:1.15,duration:.08},t).to(S,{scaleY:1,scaleX:1,duration:.3,ease:'elastic.out(1,.4)'},t+.08);
+
+ // captions
+ const caps=['#cap1','#cap2','#cap3','#cap4','#cap5','#cap6','#cap7','#cap8','#cap9','#cap10','#cap11'];
+ caps.forEach((c,k)=>{
+  const ls=document.querySelectorAll(c+' .l>span');
+  const s=T[k], e=(k<10)?T[k+1]:null;
+  if(k===0){ tl.set(ls,{yPercent:0},0); }
+  else { tl.set(ls,{yPercent:110},0); tl.to(ls[0],{yPercent:0,duration:.35,ease:'power3.out'},s+.05).to(ls[1],{yPercent:0,duration:.38,ease:'power3.out'},s+.35); }
+  if(e!==null) tl.to(ls,{yPercent:-110,duration:.25,ease:'power3.in',stagger:.04},e-.28);
+ });
+ tl.from('#cap1 .c2>span',{scale:1.2,duration:.5,ease:'back.out(2.5)'},0.0);
+
+ // panes switch: slide
+ const panes=['#p1','#p2','#p3','#p4','#p5','#p6','#p7','#p8','#p9','#p10','#p11'];
+ panes.forEach((p,k)=>{
+  if(k>0){ tl.set(p,{opacity:0,x:120},0); tl.to(p,{opacity:1,x:0,duration:.3,ease:'power3.out'},T[k]+.02); }
+  if(k<10) tl.to(p,{opacity:0,x:-120,duration:.22,ease:'power2.in'},T[k+1]-.22);
+ });
+ // terminal bump on each switch
+ T.slice(1).forEach(t=>tl.fromTo('#term',{scale:1},{scale:1.02,duration:.1,yoyo:true,repeat:1,ease:'sine.inOut'},t));
+ // step chip
+ const stepTxt=[[5.6,'1/4'],[11.2,'2/4'],[16.8,'3/4'],[19.6,'4/4'],[22.4,'덤'],[28.0,'정리']];
+ tl.set('#step',{opacity:0},0);
+ stepTxt.forEach(([t,s])=>{ tl.call(()=>{},null,t); tl.set('#step',{opacity:1,textContent:s},t).fromTo('#step',{scale:1.5},{scale:1,duration:.3,ease:'back.out(3)'},t); });
+ tl.set('#step',{opacity:0},T[0]);
+ // background drift
+ tl.to('#bl1',{x:220,y:120,duration:D,ease:'sine.inOut'},0).to('#bl2',{x:-260,y:-160,duration:D,ease:'sine.inOut'},0);
+ tl.fromTo('#cam',{scale:1},{scale:1.03,duration:D-1.2,ease:'none'},0);
+
+ // typing helper
+ const type=(sel,txt,t,dur)=>{const o={n:0};tl.fromTo(o,{n:0},{n:txt.length,duration:dur,ease:'none',onUpdate:()=>{$(sel).textContent=txt.slice(0,Math.round(o.n));}},t);};
+
+ // ---- S1 hook (0-2.8)
+ tl.set(S,{y:0},0);
+ ['#ch1','#ch2','#ch3','#ch4'].forEach((c,k)=>{ tl.fromTo(c,{scale:.85},{scale:1,duration:.35,ease:'back.out(2.5)'},0.05+k*.1); tl.to(c,{borderColor:'#9BF26B',duration:.2,yoyo:true,repeat:1},1.0+k*.25); });
+ hop(0.3,2,55); squish(1.3); hop(1.9,2,40);
+
+ // ---- S2 problem (2.8-5.6)
+ [['#bw1',140],['#bw2',260],['#bw3',380],['#bw4',500]].forEach(([b,w],k)=>{
+  tl.fromTo('#rw'+(k+1),{opacity:0,x:-60},{opacity:1,x:0,duration:.25,ease:'power3.out'},3.0+k*.55)
+    .fromTo(b,{width:0},{width:w,duration:.4,ease:'power2.out'},3.1+k*.55);});
+ tl.fromTo('#bat',{x:0},{x:10,duration:.05,yoyo:true,repeat:7},4.5);
+ tl.to(S,{y:-30,duration:.12,yoyo:true,repeat:1},3.4);
+
+ // ---- S3 /clear (5.6-8.4)
+ type('#ty3','/clear',5.8,.5);
+ tl.to('#old3 .blk',{x:-900,opacity:0,duration:.35,ease:'power3.in',stagger:.05},6.6)
+   .fromTo('#ok3',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:'back.out(2)'},7.15);
+ hop(6.7,2,80); squish(7.55);
+
+ // ---- S4 /resume (8.4-11.2)
+ type('#ty4','/clear 결제버그',8.55,.8);
+ tl.call(()=>{},null,9.5);
+ tl.to('#ty4',{opacity:1,duration:.01},9.5);
+ type('#ty4','/resume',9.55,.4);
+ tl.fromTo('#pk4',{opacity:0,y:30},{opacity:1,y:0,duration:.3,ease:'power3.out'},10.0)
+   .fromTo('#sel4',{scale:.9},{scale:1,duration:.25,ease:'back.out(3)'},10.3);
+ hop(10.3,1,50);
+
+ // ---- S5 /compact (11.2-14.0)
+ type('#ty5','/compact 결제 버그만 남겨 줘',11.35,1.0);
+ tl.to('.cb5',{y:(i)=>110-52*i,opacity:0,duration:.4,ease:'power3.in',stagger:.04},12.6)
+   .fromTo('#sum5',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.35,ease:'back.out(2.5)'},13.05);
+ tl.to(S,{rotation:-6,duration:.3,yoyo:true,repeat:3,ease:'sine.inOut'},11.4);
+
+ // ---- S6 warning (14.0-16.8)
+ tl.fromTo('.pb6',{opacity:0,y:-60},{opacity:1,y:0,duration:.18,ease:'power2.out',stagger:.09},14.15)
+   .fromTo('#st6',{scale:2.4,opacity:0},{scale:1,opacity:1,duration:.28,ease:'power4.in'},15.2)
+   .to('#cam',{x:12,duration:.04,yoyo:true,repeat:5},15.48);
+ squish(15.5);
+
+ // ---- S7 /model (16.8-19.6)
+ tl.fromTo('#sel7',{y:0},{y:84,duration:.35,ease:'power3.inOut'},17.6)
+   .fromTo('#hint7',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:'back.out(2)'},18.4);
+ tl.set('#sel7',{y:0},0);
+ hop(17.9,1,60);
+
+ // ---- S8 /context (19.6-22.4)
+ tl.to('#cg8 i',{opacity:1,duration:.06,stagger:.022},19.85);
+ tl.to(S,{x:-20,duration:.25,yoyo:true,repeat:3,ease:'sine.inOut'},20.0);
+
+ // ---- S9 /mcp (22.4-25.2)
+ tl.to('#tk9',{x:-46,duration:.25,ease:'power2.inOut'},23.5).to('#tg9',{backgroundColor:'#4A5788',duration:.25},23.5)
+   .fromTo('#off9',{opacity:0},{opacity:1,duration:.3},23.8);
+ hop(23.6,2,45);
+
+ // ---- S10 200 lines (25.2-28.0)
+ const cnt={v:0};
+ tl.fromTo(cnt,{v:0},{v:200,duration:.9,ease:'power2.out',onUpdate:()=>{$('#n10').textContent=Math.round(cnt.v);}},25.45);
+ tl.fromTo('#fb10',{opacity:0,scale:1.15},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},26.35);
+ hop(26.4,1,90); squish(27.2);
+
+ // ---- S11 end (28.0-31.6)
+ ['#k1','#k2','#k3','#k4'].forEach((k,i)=>{
+  tl.fromTo(k,{opacity:0,x:-80},{opacity:1,x:0,duration:.25,ease:'power3.out'},28.1+i*.2)
+    .fromTo(k+' svg',{opacity:0,scale:2},{opacity:1,scale:1,duration:.2,ease:'power4.in'},28.5+i*.22);});
+ hop(28.6,3,60,.45);
+ tl.to('#hud',{opacity:0,x:-60,duration:.3,ease:'power2.in'},29.7);
+ tl.to(S,{x:-218,duration:.5,ease:'power2.inOut'},30.0).to(SH,{x:-218,duration:.5,ease:'power2.inOut'},30.0);
+ tl.to('#cam',{scale:1.1,duration:1.0,ease:'power2.in'},30.5);
+
+ window.__timelines=window.__timelines||{};
+ window.__timelines['main']=tl;
+ tl.seek(0);
+})();
+</script>
+</body>
+</html>
