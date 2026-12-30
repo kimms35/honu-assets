@@ -34,7 +34,8 @@
    새로 그리거나 색·모양을 바꾸지 않는다. `image-rendering:pixelated` 로 키운다. 영상 처음부터 끝까지 화면에 있다(뛰어나가며 장면을 넘기는 순간은 예외).
    표정은 `../README.md` 의 "슬라임 표정" 표에서 내용에 맞게 고른다. 기본은 `base`, 특수 표정은 그럴 만한 순간에만.
    한 영상에서 여러 표정을 골고루 쓰고 같은 특수 표정을 되풀이하지 않는다. 움직임(튀기, 찌그러짐, 뛰어나가기 등)은 자유.
-2. **slimebot.ai 표시**: 왼쪽 위(left 64px, top 150px), 슬라임처럼 칸칸이 찍힌 **도트 글자**. 계정 이름이 2026-11-24 tenbylabs 에서 slimebot.ai 로 바뀌었다. TENBY LABS 라고 쓰지 않는다.
+2. **vibestem.app 표시**: 왼쪽 위(left 64px, top 150px), 슬라임처럼 칸칸이 찍힌 **도트 글자**. 계정이 2026-12-31 slimebot.ai 에서 vibestem.app 으로 바뀌었다. `brand-vibestem.svg`(예시 index.html 의 `.brand` 와 같음)를 그대로 넣는다. slimebot.ai·TENBY LABS 라고 쓰지 않는다.
+   **첫 프레임(2026-12-31 채널 주인)**: 0.0초 첫 프레임에 훅 제목과 첫 그래픽, 슬라임이 다 보여야 한다. 훅 장면은 투명·화면 밖에서 등장시키지 않고 완성된 상태로 시작한다(`tl.set` 으로 0초에 놓고, 그 뒤 살짝 움직이기만). `check.py` 가 0초 프레임 채움을 점검한다.
    2026-11-24 채널 주인: "좌상단 아이디를 픽셀스럽게." → `example/index.html` 의 `<svg class="brand" ...>` 와 `.brand` 스타일을 **그대로 복사**해 쓴다
    (글꼴이 아니라 1칸=4px 사각형으로 그린 그림이라 3번 글꼴 규칙과 부딪히지 않는다). 글자를 Pretendard 로 되돌리거나 도트 모양·색을 바꾸지 않는다.
 3. **글꼴**: Pretendard(`project/fonts/`)만 쓴다. 외부 글꼴·웹 주소를 불러오지 않는다.
@@ -219,7 +220,7 @@
 숫자를 보여 주는 부품(태그·카운터·막대)에는 확인한 숫자만 넣는다. 부품 안 글자도 34px 이상, 안전 영역 규칙을 지킨다(시연 영상의 위쪽 이름표는 설명용이라 작다).
 
 ## 내 맥(Claude Code)에서 다른 계정용 영상 만들기 (2026-11-26)
-vibestem·miribiz 같은 다른 프로젝트 홍보 영상도 이 틀로 만든다. 슬라임·slimebot.ai 표시는 slimebot.ai 계정 전용이니 다른 계정 영상에는 넣지 않고, 그 프로젝트의 이름·색으로 바꾼다.
+vibestem·miribiz 같은 다른 프로젝트 홍보 영상도 이 틀로 만든다. (2026-12-31부터 이 틀의 기본 계정이 vibestem.app 이다.) 슬라임 표시는 vibestem.app 계정용이니 다른 계정 영상에는 넣지 않고, 그 프로젝트의 이름·색으로 바꾼다.
 1. 이 저장소를 받아 `cd templates/reel-free && npm ci && python3 kit.py` (모션 부품이 project/ 에 같이 들어간다).
 2. 필재 목소리: 타입캐스트 유료 API 플랜 키를 맥 터미널 설정(~/.zshrc)에 `export TYPECAST_API_KEY=...` 로 넣는다. 키는 채팅·저장소에 붙여 넣지 않는다.
 3. Claude Code 에 "HyperFrames로 영상 만들고 필재 목소리로 나레이션 입혀 줘"라고 하면, `project/index.html` 작성 → `npm run render` → `narrate.py <폴더> --engine typecast` 순서로 만든다(narration.json 의 voice 는 "필재").
