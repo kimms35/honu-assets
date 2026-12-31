@@ -1,0 +1,56 @@
+{
+ "slug": "claude-code-env-deny",
+ "category": 1,
+ "source": [
+  "Claude Code 공식 문서(Permissions·Sandboxing·Settings)",
+  "2026-12-31 확인"
+ ],
+ "hook": {
+  "lines": [
+   "클로드 코드 .env 막기,",
+   "이 파일로는 안 막혀요"
+  ]
+ },
+ "scenes": [
+  [
+   0.0,
+   "훅: 클로드 코드 .env 막기, / 이 파일로는 안 막혀요 (.claudeignore 파일 카드에 '효과 없음' 도장, 0초 완성)"
+  ],
+  [
+   3.0,
+   ".claudeignore는 아예 / 효과가 없대요 (카드가 회색으로, 화살표 → 'Read 막기 규칙으로 옮겨요')"
+  ],
+  [
+   6.2,
+   "settings.json의 / deny에 두 줄 넣어요 (편집기: Read(./.env), Read(./.env.*) 줄마다 자물쇠)"
+  ],
+  [
+   10.0,
+   "비밀 폴더는 끝에 / /**까지 붙여요 (Read(./secrets/**) 추가, key.json·prod.pem·token.txt 칩 잠김)"
+  ],
+  [
+   13.0,
+   "순서는 늘 deny 먼저, / allow로 예외 못 만들어요 (deny→ask→allow 문 3개, Read(./.env)가 deny에서 '여기서 끝' 도장)"
+  ],
+  [
+   16.4,
+   "근데 grep -r 같은 건 / 막은 파일도 읽을 수 있어요 (터미널: cat .env 막힘, grep -r KEY . 은 .env 내용이 나옴, 설명용 화면)"
+  ],
+  [
+   20.0,
+   "더 단단히 막으려면 / /sandbox를 켜요 (터미널 /sandbox, '운영체제가 막는 칸' 점선 상자, macOS·Linux·WSL2)"
+  ],
+  [
+   23.6,
+   "샌드박스 안 명령에도 / Read 막기가 걸려요 (grep 다시 → '.env: 읽을 수 없어요', 다만 완벽한 보안 장치는 아니래요)"
+  ],
+  [
+   26.8,
+   ".env 막는 세 가지, / 저장해 두세요 (체크리스트 3줄, 저장 버튼 누름, 줌인)"
+  ]
+ ],
+ "music": {
+  "mood": "focus",
+  "seed": "claude-code-env-deny"
+ }
+}
