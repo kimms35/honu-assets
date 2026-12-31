@@ -27,6 +27,21 @@ const seek = ms => { for (const a of document.getAnimations()) { a.pause(); a.cu
     await p.goto('file://' + path.resolve('project', PAGES[i] + '.html'));
     await p.evaluate(t => { if (t) document.body.classList.add('t-' + t); }, theme);
     await p.waitForTimeout(250);
+    // 2026-12-31: 슬라임은 튈 때 가로로 1.26배까지 납작해진다(card.css hop). 소품을 든 슬라임이 화면 끝에 붙어 있으면
+    // 그 순간 소품이 화면 밖으로 잘린다. 가장 납작할 때도 슬라임·소품이 화면 안(좌우 24px 여백)에 있는지 먼저 본다.
+    const out = await p.evaluate(() => {
+      const bad = [];
+      for (const s of document.querySelectorAll('.slime')) {
+        const base = s.querySelector('svg').getBoundingClientRect();
+        const c = base.left + base.width / 2;
+        let l = base.left, r = base.right;
+        for (const e of s.querySelectorAll('svg')) { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); }
+        const L = c - (c - l) * 1.26, R = c + (r - c) * 1.26;
+        if (L < 24 || R > 1056) bad.push(`가장 납작할 때 ${Math.round(L)}~${Math.round(R)}px (화면 24~1056px 안이어야 함)`);
+      }
+      return bad;
+    });
+    if (out.length) throw new Error(`${PAGES[i]}: 슬라임·소품이 튈 때 화면 밖으로 잘림 — ${out.join(', ')}. .slime 과 .shade 의 left 를 그만큼 안쪽으로 옮긴다.`);
     if (!video) {
       await p.evaluate(() => document.body.classList.add('still'));
       await p.evaluate(seek, SECS[i] * 1000);
