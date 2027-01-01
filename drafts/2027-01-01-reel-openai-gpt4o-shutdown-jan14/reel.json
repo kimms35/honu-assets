@@ -1,0 +1,60 @@
+{
+ "slug": "openai-gpt4o-shutdown-jan14",
+ "category": 5,
+ "source": [
+  "OpenAI API 문서(Deprecations, GPT-6 Luna·GPT-4o 모델 페이지, Pricing)",
+  "2027-01-01 확인"
+ ],
+ "hook": {
+  "lines": [
+   "OpenAI API gpt-4o,",
+   "1월 14일에 내 앱 AI가 멈춰요"
+  ]
+ },
+ "scenes": [
+  [
+   0.0,
+   "훅: OpenAI API gpt-4o, / 1월 14일에 내 앱 AI가 멈춰요 (14일에 빨간 동그라미 친 달력 + gpt-4o 카드에 '종료' 도장, 0초 완성)"
+  ],
+  [
+   3.2,
+   "같이 꺼지는 건 / 모델 4개예요 (gpt-4o·4o-mini·4.1·4.1-mini 칩에 차례로 종료 도장, 모두 2027년 1월 14일)"
+  ],
+  [
+   6.2,
+   "그날부터 요청을 / 안 받아요 (설명용 앱 창: model gpt-4o → 요청 안 받음)"
+  ],
+  [
+   9.2,
+   "ChatGPT 말고 / API 얘기예요 (ChatGPT 카드 회색 '이번 일정과 별개', API 카드 '1월 14일 종료')"
+  ],
+  [
+   12.2,
+   "코드에서 / 모델명부터 찾아요 (검색창에 gpt-4o 타이핑, .env·api.ts 결과에 형광펜)"
+  ],
+  [
+   15.2,
+   "대체 모델은 / gpt-6-luna (diff: - gpt-4o 취소선, + gpt-6-luna)"
+  ],
+  [
+   18.2,
+   "단가는 오히려 / 내려가요 (100만 토큰 입력 $2.50→$0.10, 출력 $10.00→$0.50 막대)"
+  ],
+  [
+   21.8,
+   "함수 호출 쓰면 / 설정 하나 더 (Chat Completions 코드에 reasoning_effort: \"none\" 타이핑, none일 때만 함수 호출)"
+  ],
+  [
+   25.2,
+   "파인튜닝한 모델도 / 같은 날 꺼져요 (ft:gpt-4o-... → 1월 14일 달력)"
+  ],
+  [
+   28.2,
+   "1월 14일 전에 / 저장해 두세요 (체크리스트 4줄: 모델명 찾기·gpt-6-luna로 바꾸기·함수 호출 설정·답 직접 보기, 줌인)"
+  ]
+ ],
+ "music": {
+  "mood": "focus",
+  "seed": "openai-gpt4o-shutdown-jan14"
+ }
+}
