@@ -256,3 +256,6 @@ ffmpeg -y -i out/reel.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac 
 `drafts/<날짜>-reel-<slug>/` 에 `reel.mp4`(소리를 입힌 out/reel_sound.mp4), `index.html`(그날 화면 원본), `reel.json`, `events.json`(효과음 시각).
 `reel.json` 에는 적어도 `{"slug", "source": [문서 이름, "YYYY-MM-DD 확인"], "hook": {"lines": [훅 세 줄]}, "scenes": [[시작 초, 장면에 나오는 글자 요약], ...], "music": {"mood": 분위기, "seed": slug}}`
 를 적는다(저녁 "오늘 릴스 보내기" 작업이 `hook.lines` 를 읽는다). 슬라임 그림·글꼴·gsap·node_modules·out 은 올리지 않는다.
+
+## GSAP 사본 (2027-01-02)
+`vendor/gsap.min.js`(GSAP 3.13.0, GSAP Standard License)를 저장소에 넣어 두었다. npm 설치가 막힌 환경에서도 `python3 kit.py` 가 이 사본을 project/ 로 복사한다. npm ci 가 되는 곳에서는 node_modules 의 gsap 을 먼저 쓴다. hyperframes 렌더는 여전히 npm 이 필요하다.

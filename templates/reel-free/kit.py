@@ -25,7 +25,10 @@ for f in os.listdir(os.path.join(HERE, "..", "reel-long", "fonts")):
     shutil.copy(os.path.join(HERE, "..", "reel-long", "fonts", f), os.path.join(PROJ, "fonts", f))
 gsap = os.path.join(HERE, "node_modules", "gsap", "dist", "gsap.min.js")
 if not os.path.exists(gsap):
-    raise SystemExit("먼저 npm ci 를 실행하세요 (gsap 이 없습니다)")
+    # 2027-01-02: npm 설치가 막힌 곳에서도 쓰게 저장소에 넣어 둔 사본(vendor/gsap.min.js, GSAP 3.13.0, GSAP Standard License)
+    gsap = os.path.join(HERE, "vendor", "gsap.min.js")
+if not os.path.exists(gsap):
+    raise SystemExit("gsap 이 없습니다: npm ci 를 실행하거나 vendor/gsap.min.js 를 확인하세요")
 shutil.copy(gsap, PROJ)
 shutil.copy(os.path.join(HERE, "..", "reel-hf", "hyperframes.json"), PROJ)
 
